@@ -64,10 +64,30 @@ enum MapResult add_room(struct Map *const map, const struct Vec2 *const corners,
     return MAP_OK;
 }
 
+enum MapResult add_target(struct Map *const map, const int s, const struct Vec2 at)
+{
+    if (map->target_count == MAX_TARGETS) return MAP_TOO_MANY_TARGETS;
+    map->targets[map->target_count++] = (struct Target){ at, at, 0, s };
+    return MAP_OK;
+}
+
+void remove_target(struct Map *const map, const int i)
+{
+    map->target_count--;
+    memmove(&map->targets[i], &map->targets[i + 1],
+            (size_t)(map->target_count - i) * sizeof map->targets[0]);
+}
+
 enum MapResult delete_room(struct Map *const map, const int s)
 {
     if (map->sector_count == 1) return MAP_LAST_ROOM;
     if (map->start_sector == s) return MAP_START_OUTSIDE;
+    for (int i = 0; i < map->course_count; i++)
+        for (int n = 0; n < map->courses[i].room_count; n++)
+            if (map->courses[i].rooms[n] == s) return MAP_IN_COURSE;
+
+    for (int i = map->target_count - 1; i >= 0; i--)
+        if (map->targets[i].sector == s) remove_target(map, i);
 
     for (int i = 0; i < map->sectors[s].wall_count; i++) disconnect(map, s, i);
     map->sector_count--;
@@ -76,6 +96,11 @@ enum MapResult delete_room(struct Map *const map, const int s)
 
     /* Later rooms moved down one number. */
     if (map->start_sector > s) map->start_sector--;
+    for (int i = 0; i < map->target_count; i++)
+        if (map->targets[i].sector > s) map->targets[i].sector--;
+    for (int i = 0; i < map->course_count; i++)
+        for (int n = 0; n < map->courses[i].room_count; n++)
+            if (map->courses[i].rooms[n] > s) map->courses[i].rooms[n]--;
     for (int n = 0; n < map->sector_count; n++)
         for (int i = 0; i < map->sectors[n].wall_count; i++)
             if (map->sectors[n].walls[i].neighbour > s) map->sectors[n].walls[i].neighbour--;

@@ -6,8 +6,12 @@
 #include "map_edit.h"
 #include "render.h"
 
+enum { NO_ROOM = -1 };
+
 static const float GRAB_PIXELS = 10;
 static const float MIN_ZOOM = 4, MAX_ZOOM = 200;
+static const float KEY_ZOOM = 2; /* wheel steps per key press */
+static const float WALK_SPEED = 7;  /* of targets; change it in the map file */
 static const float HEIGHT_STEP = 0.1f; /* metres */
 
 static const float GRIDS[] = { 0.25f, 0.5f, 1, 2 };
@@ -37,8 +41,11 @@ static const char *const HELP[] = {
     "C           room colour",
     "P           put player start here",
     "R           turn player start",
+    "T           add/remove a target",
+    "M           newest target in this room",
+    "            walks to here",
     "",
-    "Wheel       zoom",
+    "Wheel, + -  zoom",
     "Arrows, middle drag   move view",
     "G           grid size",
 };
@@ -136,10 +143,9 @@ static int wall_at_mouse(const struct Editor *const e)
     return best;
 }
 
-/* ---- Actions ---- */
-
-/* Rooms can share a place, so clicking again picks the next one there. */
-static void select_room(struct Editor *const e)
+/* The room a click would select, or NO_ROOM. Rooms can share a place, so this is
+   the next one there after the selected room. */
+static int room_at_mouse(const struct Editor *const e)
 {
     const struct Vec2 m = mouse_world(e);
     for (int n = 1; n <= e->map.sector_count; n++) {
@@ -148,12 +154,19 @@ static void select_room(struct Editor *const e)
         int walls_inside = 0;
         for (int i = 0; i < s->wall_count; i++)
             if (inside_distance(s->walls[i].start, wall_end(s, i), m) >= 0) walls_inside++;
-        if (walls_inside == s->wall_count) {
-            e->selected = candidate;
-            say(e, "");
-            return;
-        }
+        if (walls_inside == s->wall_count) return candidate;
     }
+    return NO_ROOM;
+}
+
+/* ---- Actions ---- */
+
+static void select_room(struct Editor *const e)
+{
+    const int room = room_at_mouse(e);
+    if (room == NO_ROOM) return;
+    e->selected = room;
+    say(e, "");
 }
 
 static void drag_corner(struct Editor *const e)
@@ -276,6 +289,34 @@ static void turn_start(struct Editor *const e)
     commit(e, &changed, MAP_OK, "Turned player start");
 }
 
+static void toggle_target(struct Editor *const e)
+{
+    const struct Vec2 at = mouse_snapped(e);
+    struct Map changed = e->map;
+    for (int i = 0; i < changed.target_count; i++) {
+        const struct Target *const t = &changed.targets[i];
+        if (t->sector != e->selected || t->a.x != at.x || t->a.y != at.y) continue;
+        remove_target(&changed, i);
+        commit(e, &changed, MAP_OK, "Removed target");
+        return;
+    }
+    commit(e, &changed, add_target(&changed, e->selected, at), "Added target");
+}
+
+static void walk_target(struct Editor *const e)
+{
+    struct Map changed = e->map;
+    for (int i = changed.target_count - 1; i >= 0; i--) {
+        struct Target *const t = &changed.targets[i];
+        if (t->sector != e->selected) continue;
+        t->b = mouse_snapped(e);
+        t->speed = t->a.x == t->b.x && t->a.y == t->b.y ? 0 : WALK_SPEED;
+        commit(e, &changed, MAP_OK, t->speed > 0 ? "Target walks to here and back" : "Target stands still");
+        return;
+    }
+    say(e, "No target in the selected room: add one with T");
+}
+
 static void undo(struct Editor *const e)
 {
     if (e->undo_count == 0) {
@@ -328,6 +369,11 @@ static void key_view(struct Editor *const e, const SDL_Keycode key)
     case SDLK_UP:    e->centre.y += step; break;
     case SDLK_DOWN:  e->centre.y -= step; break;
     case SDLK_G:     next_grid(e); break;
+    case SDLK_EQUALS: /* + without Shift */
+    case SDLK_PLUS:
+    case SDLK_KP_PLUS:  zoom(e, KEY_ZOOM); break;
+    case SDLK_MINUS:
+    case SDLK_KP_MINUS: zoom(e, -KEY_ZOOM); break;
     default: break;
     }
 }
@@ -357,6 +403,8 @@ static void key_select(struct Editor *const e, const SDL_Keycode key, const SDL_
     case SDLK_C: change_colour(e); break;
     case SDLK_P: move_start(e); break;
     case SDLK_R: turn_start(e); break;
+    case SDLK_T: toggle_target(e); break;
+    case SDLK_M: walk_target(e); break;
     case SDLK_DELETE:   delete_selected(e); break;
     case SDLK_PAGEUP:   change_height(e, 1, mod); break;
     case SDLK_PAGEDOWN: change_height(e, -1, mod); break;
@@ -456,7 +504,7 @@ static void draw_grid(const struct Editor *const e, SDL_Renderer *const r)
 }
 
 static void fill_room(const struct Editor *const e, SDL_Renderer *const r,
-                      const struct Sector *const s)
+                      const struct Sector *const s, const float opacity)
 {
     SDL_Vertex corners[MAX_WALLS];
     int triangles[MAX_WALLS * 3];
@@ -465,7 +513,7 @@ static void fill_room(const struct Editor *const e, SDL_Renderer *const r,
         corners[i] = (SDL_Vertex){
             .position = to_screen(e, s->walls[i].start),
             .color = { (float)s->colour.r / 255, (float)s->colour.g / 255,
-                       (float)s->colour.b / 255, 0.35f },
+                       (float)s->colour.b / 255, opacity },
         };
         if (i < 2) continue;
         triangles[count++] = 0;
@@ -494,15 +542,39 @@ static void draw_start(const struct Editor *const e, SDL_Renderer *const r)
     SDL_RenderLine(r, p.x, p.y, p.x + cosf(radians) * 18, p.y - sinf(radians) * 18);
 }
 
+static void draw_targets(const struct Editor *const e, SDL_Renderer *const r)
+{
+    SDL_SetRenderDrawColor(r, 255, 90, 200, 255);
+    for (int i = 0; i < e->map.target_count; i++) {
+        const struct Target *const t = &e->map.targets[i];
+        line(e, r, t->a, t->b);
+        square(e, r, t->a, 9);
+        square(e, r, t->b, 5);
+    }
+}
+
+/* The room a click would select. Nothing if the click would grab a corner. */
+static void draw_hovered(const struct Editor *const e, SDL_Renderer *const r)
+{
+    const int room = room_at_mouse(e);
+    if (e->tool != TOOL_SELECT || room == NO_ROOM || room == e->selected ||
+        corner_at_mouse(e) != NO_WALL) return;
+    const struct Sector *const s = &e->map.sectors[room];
+    fill_room(e, r, s, 0.2f);
+    SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+    for (int i = 0; i < s->wall_count; i++) line(e, r, s->walls[i].start, wall_end(s, i));
+    SDL_RenderDebugTextFormat(r, e->mouse.x + 14, e->mouse.y + 14, "room %d", room);
+}
+
 /* The selected room, and where the wall under the mouse leads. */
 static void draw_selected(const struct Editor *const e, SDL_Renderer *const r)
 {
     const struct Sector *const s = &e->map.sectors[e->selected];
     const int wall = wall_at_mouse(e), corner = corner_at_mouse(e);
 
-    fill_room(e, r, s);
+    fill_room(e, r, s, 0.35f);
     if (wall != NO_WALL && s->walls[wall].neighbour != SOLID)
-        fill_room(e, r, &e->map.sectors[s->walls[wall].neighbour]);
+        fill_room(e, r, &e->map.sectors[s->walls[wall].neighbour], 0.35f);
     outline_room(e, r, s, 1);
     if (wall != NO_WALL && corner == NO_WALL) {
         SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
@@ -524,7 +596,7 @@ static void draw_new_room(const struct Editor *const e, SDL_Renderer *const r)
     }
 }
 
-static void draw_text(const struct Editor *const e, SDL_Renderer *const r)
+static void draw_panels(const struct Editor *const e, SDL_Renderer *const r)
 {
     const char *const *const help = e->tool == TOOL_DRAW ? DRAW_HELP : HELP;
     const int count = e->tool == TOOL_DRAW ? DRAW_HELP_COUNT : HELP_COUNT;
@@ -559,13 +631,15 @@ void editor_draw(const struct Editor *const e, SDL_Renderer *const r)
 
     draw_grid(e, r);
     for (int n = 0; n < e->map.sector_count; n++) outline_room(e, r, &e->map.sectors[n], 0.5f);
+    draw_hovered(e, r);
     if (e->tool != TOOL_DRAW) draw_selected(e, r);
+    draw_targets(e, r);
     draw_start(e, r);
     if (e->tool == TOOL_DRAW) draw_new_room(e, r);
 
     SDL_SetRenderDrawColor(r, 120, 255, 120, 255);
     square(e, r, mouse_snapped(e), 3);
-    draw_text(e, r);
+    draw_panels(e, r);
 }
 
 /* ---- Setup ---- */
@@ -573,7 +647,7 @@ void editor_draw(const struct Editor *const e, SDL_Renderer *const r)
 enum MapResult editor_init(struct Editor *const e, const char *const path)
 {
     e->path = path;
-    e->zoom = 24;
+    e->zoom = 12;
     e->grid = 1;
     e->save_state = SAVED;
 

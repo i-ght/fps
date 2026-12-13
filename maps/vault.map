@@ -1,863 +1,863 @@
-start 1 -24 90 0
+start 2 -48 90 0
 
 # room 0
-room 1.2 6 200 110 70
-wall -5 -19 solid
-wall 0 -19 12
-wall 3 -19 solid
-wall 7 -19 34
-wall 7 -22 solid
-wall 7 -26 solid
-wall -5 -26 solid
-wall -5 -24 76
-wall -5 -21 solid
+room 1.2 8.9 200 110 70
+wall -10 -38 solid
+wall 0 -38 12
+wall 6 -38 solid
+wall 14 -38 34
+wall 14 -44 solid
+wall 14 -52 solid
+wall -10 -52 solid
+wall -10 -48 76
+wall -10 -42 solid
 
 # room 1
-room 1.2 6 90 150 200
-wall -7 26 solid
-wall 5 26 solid
-wall 5 24 77
-wall 5 21 solid
-wall 5 19 solid
-wall 0 19 13
-wall -3 19 solid
-wall -7 19 35
-wall -7 22 solid
+room 1.2 8.9 90 150 200
+wall -14 52 solid
+wall 10 52 solid
+wall 10 48 77
+wall 10 42 solid
+wall 10 38 solid
+wall 0 38 13
+wall -6 38 solid
+wall -14 38 35
+wall -14 44 solid
 
 # room 2
-room 2.4 7 210 180 80
-wall 13 5 solid
-wall 17 5 85
-wall 20 5 solid
-wall 21 5 solid
-wall 21 -7 solid
-wall 17 -7 72
-wall 14 -7 solid
-wall 13 -7 solid
-wall 13 -2 32
-wall 13 1 114
-wall 13 4 solid
+room 2.4 9.8 210 180 80
+wall 26 10 solid
+wall 34 10 85
+wall 40 10 solid
+wall 42 10 solid
+wall 42 -14 solid
+wall 34 -14 72
+wall 28 -14 solid
+wall 26 -14 solid
+wall 26 -4 32
+wall 26 2 114
+wall 26 8 solid
 
 # room 3
-room 2.4 7 160 110 190
-wall -21 7 solid
-wall -17 7 73
-wall -14 7 solid
-wall -13 7 solid
-wall -13 2 33
-wall -13 -1 115
-wall -13 -4 solid
-wall -13 -5 solid
-wall -17 -5 84
-wall -20 -5 solid
-wall -21 -5 solid
+room 2.4 9.8 160 110 190
+wall -42 14 solid
+wall -34 14 73
+wall -28 14 solid
+wall -26 14 solid
+wall -26 4 33
+wall -26 -2 115
+wall -26 -8 solid
+wall -26 -10 solid
+wall -34 -10 84
+wall -40 -10 solid
+wall -42 -10 solid
 
 # room 4
-room -1.6 3.5 110 170 120
-wall 10 -14 solid
-wall 14 -14 50
-wall 17 -14 solid
-wall 18 -14 solid
-wall 18 -22 solid
-wall 10 -22 48
-wall 10 -19 solid
-wall 10 -17 88
+room -1.6 6.6 110 170 120
+wall 20 -28 solid
+wall 28 -28 50
+wall 34 -28 solid
+wall 36 -28 solid
+wall 36 -44 solid
+wall 20 -44 48
+wall 20 -38 solid
+wall 20 -34 88
 
 # room 5
-room -1.6 3.5 110 170 120
-wall -18 22 solid
-wall -10 22 49
-wall -10 19 solid
-wall -10 17 89
-wall -10 14 solid
-wall -14 14 51
-wall -17 14 solid
-wall -18 14 solid
+room -1.6 6.6 110 170 120
+wall -36 44 solid
+wall -20 44 49
+wall -20 38 solid
+wall -20 34 89
+wall -20 28 solid
+wall -28 28 51
+wall -34 28 solid
+wall -36 28 solid
 
 # room 6
-room 0 8 210 200 180
-wall -7 -3 9
-wall -3 -3 10
-wall 3 -3 8
-wall 7 -3 solid
-wall 7 -7 solid
-wall 3 -7 18
-wall 0 -7 solid
-wall -7 -7 solid
+room 0 12.8 210 200 180
+wall -14 -6 9
+wall -6 -6 10
+wall 6 -6 8
+wall 14 -6 solid
+wall 14 -14 solid
+wall 6 -14 18
+wall 0 -14 solid
+wall -14 -14 solid
 
 # room 7
-room 0 8 210 200 180
-wall -7 7 solid
-wall -3 7 19
-wall 0 7 solid
-wall 7 7 solid
-wall 7 3 8
-wall 3 3 10
-wall -3 3 9
-wall -7 3 solid
+room 0 12.8 210 200 180
+wall -14 14 solid
+wall -6 14 19
+wall 0 14 solid
+wall 14 14 solid
+wall 14 6 8
+wall 6 6 10
+wall -6 6 9
+wall -14 6 solid
 
 # room 8
-room 0 8 210 200 180
-wall 3 3 7
-wall 7 3 solid
-wall 7 1 20
-wall 7 -2 solid
-wall 7 -3 6
-wall 3 -3 10
+room 0 12.8 210 200 180
+wall 6 6 7
+wall 14 6 solid
+wall 14 2 20
+wall 14 -4 solid
+wall 14 -6 6
+wall 6 -6 10
 
 # room 9
-room 0 8 210 200 180
-wall -7 3 7
-wall -3 3 10
-wall -3 -3 6
-wall -7 -3 solid
-wall -7 -1 21
-wall -7 2 solid
+room 0 12.8 210 200 180
+wall -14 6 7
+wall -6 6 10
+wall -6 -6 6
+wall -14 -6 solid
+wall -14 -2 21
+wall -14 4 solid
 
 # room 10
-room -0.4 8 210 200 180
-wall -3 3 7
-wall 3 3 8
-wall 3 -3 6
-wall -3 -3 9
+room -0.4 13 210 200 180
+wall -6 6 7
+wall 6 6 8
+wall 6 -6 6
+wall -6 -6 9
 
 # room 11
-room -1.6 3 190 90 110
-wall -4 4 solid
-wall -1.5 4 91
-wall 1.5 4 solid
-wall 4 4 92
-wall 4 1 solid
-wall 4 -4 solid
-wall 1.5 -4 90
-wall -1.5 -4 solid
-wall -4 -4 93
-wall -4 -1 solid
+room -1.6 5.8 190 90 110
+wall -8 8 solid
+wall -3 8 91
+wall 3 8 solid
+wall 8 8 92
+wall 8 2 solid
+wall 8 -8 solid
+wall 3 -8 90
+wall -3 -8 solid
+wall -8 -8 93
+wall -8 -2 solid
 
 # room 12
-room 0.96 4.16 130 130 135
-wall 0 -16 14
-wall 3 -16 solid
-wall 3 -19 0
-wall 0 -19 solid
+room 0.96 7 130 130 135
+wall 0 -32 14
+wall 6 -32 solid
+wall 6 -38 0
+wall 0 -38 solid
 
 # room 13
-room 0.96 4.16 130 130 135
-wall -3 19 1
-wall 0 19 solid
-wall 0 16 15
-wall -3 16 solid
+room 0.96 7 130 130 135
+wall -6 38 1
+wall 0 38 solid
+wall 0 32 15
+wall -6 32 solid
 
 # room 14
-room 0.72 3.92 130 130 135
-wall 0 -13 16
-wall 3 -13 solid
-wall 3 -16 12
-wall 0 -16 solid
+room 0.72 6.8 130 130 135
+wall 0 -26 16
+wall 6 -26 solid
+wall 6 -32 12
+wall 0 -32 solid
 
 # room 15
-room 0.72 3.92 130 130 135
-wall -3 16 13
-wall 0 16 solid
-wall 0 13 17
-wall -3 13 solid
+room 0.72 6.8 130 130 135
+wall -6 32 13
+wall 0 32 solid
+wall 0 26 17
+wall -6 26 solid
 
 # room 16
-room 0.48 3.68 130 130 135
-wall 0 -10 18
-wall 3 -10 solid
-wall 3 -13 14
-wall 0 -13 solid
+room 0.48 6.5 130 130 135
+wall 0 -20 18
+wall 6 -20 solid
+wall 6 -26 14
+wall 0 -26 solid
 
 # room 17
-room 0.48 3.68 130 130 135
-wall -3 13 15
-wall 0 13 solid
-wall 0 10 19
-wall -3 10 solid
+room 0.48 6.5 130 130 135
+wall -6 26 15
+wall 0 26 solid
+wall 0 20 19
+wall -6 20 solid
 
 # room 18
-room 0.24 3.44 130 130 135
-wall 0 -7 6
-wall 3 -7 solid
-wall 3 -10 16
-wall 0 -10 solid
+room 0.24 6.3 130 130 135
+wall 0 -14 6
+wall 6 -14 solid
+wall 6 -20 16
+wall 0 -20 solid
 
 # room 19
-room 0.24 3.44 130 130 135
-wall -3 10 17
-wall 0 10 solid
-wall 0 7 7
-wall -3 7 solid
+room 0.24 6.3 130 130 135
+wall -6 20 17
+wall 0 20 solid
+wall 0 14 7
+wall -6 14 solid
 
 # room 20
-room 0.3 3.5 130 130 135
-wall 7 1 solid
-wall 7.857143 1 22
-wall 7.857143 -2 solid
-wall 7 -2 8
+room 0.3 6.3 130 130 135
+wall 14 2 solid
+wall 15.71429 2 22
+wall 15.71429 -4 solid
+wall 14 -4 8
 
 # room 21
-room 0.3 3.5 130 130 135
-wall -7.857143 2 solid
-wall -7 2 9
-wall -7 -1 solid
-wall -7.857143 -1 23
+room 0.3 6.3 130 130 135
+wall -15.71429 4 solid
+wall -14 4 9
+wall -14 -2 solid
+wall -15.71429 -2 23
 
 # room 22
-room 0.6 3.8 130 130 135
-wall 7.857143 1 solid
-wall 8.714286 1 24
-wall 8.714286 -2 solid
-wall 7.857143 -2 20
+room 0.6 6.6 130 130 135
+wall 15.71429 2 solid
+wall 17.42857 2 24
+wall 17.42857 -4 solid
+wall 15.71429 -4 20
 
 # room 23
-room 0.6 3.8 130 130 135
-wall -8.714286 2 solid
-wall -7.857143 2 21
-wall -7.857143 -1 solid
-wall -8.714286 -1 25
+room 0.6 6.6 130 130 135
+wall -17.42857 4 solid
+wall -15.71429 4 21
+wall -15.71429 -2 solid
+wall -17.42857 -2 25
 
 # room 24
-room 0.9 4.1 130 130 135
-wall 8.714286 1 solid
-wall 9.571429 1 26
-wall 9.571429 -2 solid
-wall 8.714286 -2 22
+room 0.9 6.9 130 130 135
+wall 17.42857 2 solid
+wall 19.14286 2 26
+wall 19.14286 -4 solid
+wall 17.42857 -4 22
 
 # room 25
-room 0.9 4.1 130 130 135
-wall -9.571429 2 solid
-wall -8.714286 2 23
-wall -8.714286 -1 solid
-wall -9.571429 -1 27
+room 0.9 6.9 130 130 135
+wall -19.14286 4 solid
+wall -17.42857 4 23
+wall -17.42857 -2 solid
+wall -19.14286 -2 27
 
 # room 26
-room 1.2 4.4 130 130 135
-wall 9.571429 1 solid
-wall 10.42857 1 28
-wall 10.42857 -2 solid
-wall 9.571429 -2 24
+room 1.2 7.2 130 130 135
+wall 19.14286 2 solid
+wall 20.85714 2 28
+wall 20.85714 -4 solid
+wall 19.14286 -4 24
 
 # room 27
-room 1.2 4.4 130 130 135
-wall -10.42857 2 solid
-wall -9.571429 2 25
-wall -9.571429 -1 solid
-wall -10.42857 -1 29
+room 1.2 7.2 130 130 135
+wall -20.85714 4 solid
+wall -19.14286 4 25
+wall -19.14286 -2 solid
+wall -20.85714 -2 29
 
 # room 28
-room 1.5 4.7 130 130 135
-wall 10.42857 1 solid
-wall 11.28571 1 30
-wall 11.28571 -2 solid
-wall 10.42857 -2 26
+room 1.5 7.5 130 130 135
+wall 20.85714 2 solid
+wall 22.57142 2 30
+wall 22.57142 -4 solid
+wall 20.85714 -4 26
 
 # room 29
-room 1.5 4.7 130 130 135
-wall -11.28571 2 solid
-wall -10.42857 2 27
-wall -10.42857 -1 solid
-wall -11.28571 -1 31
+room 1.5 7.5 130 130 135
+wall -22.57142 4 solid
+wall -20.85714 4 27
+wall -20.85714 -2 solid
+wall -22.57142 -2 31
 
 # room 30
-room 1.8 5 130 130 135
-wall 11.28571 1 solid
-wall 12.14286 1 32
-wall 12.14286 -2 solid
-wall 11.28571 -2 28
+room 1.8 7.8 130 130 135
+wall 22.57142 2 solid
+wall 24.28572 2 32
+wall 24.28572 -4 solid
+wall 22.57142 -4 28
 
 # room 31
-room 1.8 5 130 130 135
-wall -12.14286 2 solid
-wall -11.28571 2 29
-wall -11.28571 -1 solid
-wall -12.14286 -1 33
+room 1.8 7.8 130 130 135
+wall -24.28572 4 solid
+wall -22.57142 4 29
+wall -22.57142 -2 solid
+wall -24.28572 -2 33
 
 # room 32
-room 2.1 5.3 130 130 135
-wall 12.14286 1 solid
-wall 13 1 2
-wall 13 -2 solid
-wall 12.14286 -2 30
+room 2.1 8.1 130 130 135
+wall 24.28572 2 solid
+wall 26 2 2
+wall 26 -4 solid
+wall 24.28572 -4 30
 
 # room 33
-room 2.1 5.3 130 130 135
-wall -13 2 solid
-wall -12.14286 2 31
-wall -12.14286 -1 solid
-wall -13 -1 3
+room 2.1 8.1 130 130 135
+wall -26 4 solid
+wall -24.28572 4 31
+wall -24.28572 -2 solid
+wall -26 -2 3
 
 # room 34
-room 0.89 4.09 130 130 135
-wall 7 -19 solid
-wall 7.375 -19 36
-wall 7.375 -22 solid
-wall 7 -22 0
+room 0.89 6.9 130 130 135
+wall 14 -38 solid
+wall 14.75 -38 36
+wall 14.75 -44 solid
+wall 14 -44 0
 
 # room 35
-room 0.89 4.09 130 130 135
-wall -7.375 22 solid
-wall -7 22 1
-wall -7 19 solid
-wall -7.375 19 37
+room 0.89 6.9 130 130 135
+wall -14.75 44 solid
+wall -14 44 1
+wall -14 38 solid
+wall -14.75 38 37
 
 # room 36
-room 0.58 3.78 130 130 135
-wall 7.375 -19 solid
-wall 7.75 -19 38
-wall 7.75 -22 solid
-wall 7.375 -22 34
+room 0.58 6.6 130 130 135
+wall 14.75 -38 solid
+wall 15.5 -38 38
+wall 15.5 -44 solid
+wall 14.75 -44 34
 
 # room 37
-room 0.58 3.78 130 130 135
-wall -7.75 22 solid
-wall -7.375 22 35
-wall -7.375 19 solid
-wall -7.75 19 39
+room 0.58 6.6 130 130 135
+wall -15.5 44 solid
+wall -14.75 44 35
+wall -14.75 38 solid
+wall -15.5 38 39
 
 # room 38
-room 0.27 3.47 130 130 135
-wall 7.75 -19 solid
-wall 8.125 -19 40
-wall 8.125 -22 solid
-wall 7.75 -22 36
+room 0.27 6.3 130 130 135
+wall 15.5 -38 solid
+wall 16.25 -38 40
+wall 16.25 -44 solid
+wall 15.5 -44 36
 
 # room 39
-room 0.27 3.47 130 130 135
-wall -8.125 22 solid
-wall -7.75 22 37
-wall -7.75 19 solid
-wall -8.125 19 41
+room 0.27 6.3 130 130 135
+wall -16.25 44 solid
+wall -15.5 44 37
+wall -15.5 38 solid
+wall -16.25 38 41
 
 # room 40
-room -0.04 3.16 130 130 135
-wall 8.125 -19 solid
-wall 8.5 -19 42
-wall 8.5 -22 solid
-wall 8.125 -22 38
+room -0.04 6 130 130 135
+wall 16.25 -38 solid
+wall 17 -38 42
+wall 17 -44 solid
+wall 16.25 -44 38
 
 # room 41
-room -0.04 3.16 130 130 135
-wall -8.5 22 solid
-wall -8.125 22 39
-wall -8.125 19 solid
-wall -8.5 19 43
+room -0.04 6 130 130 135
+wall -17 44 solid
+wall -16.25 44 39
+wall -16.25 38 solid
+wall -17 38 43
 
 # room 42
-room -0.36 2.84 130 130 135
-wall 8.5 -19 solid
-wall 8.875 -19 44
-wall 8.875 -22 solid
-wall 8.5 -22 40
+room -0.36 5.7 130 130 135
+wall 17 -38 solid
+wall 17.75 -38 44
+wall 17.75 -44 solid
+wall 17 -44 40
 
 # room 43
-room -0.36 2.84 130 130 135
-wall -8.875 22 solid
-wall -8.5 22 41
-wall -8.5 19 solid
-wall -8.875 19 45
+room -0.36 5.7 130 130 135
+wall -17.75 44 solid
+wall -17 44 41
+wall -17 38 solid
+wall -17.75 38 45
 
 # room 44
-room -0.67 2.53 130 130 135
-wall 8.875 -19 solid
-wall 9.25 -19 46
-wall 9.25 -22 solid
-wall 8.875 -22 42
+room -0.67 5.4 130 130 135
+wall 17.75 -38 solid
+wall 18.5 -38 46
+wall 18.5 -44 solid
+wall 17.75 -44 42
 
 # room 45
-room -0.67 2.53 130 130 135
-wall -9.25 22 solid
-wall -8.875 22 43
-wall -8.875 19 solid
-wall -9.25 19 47
+room -0.67 5.4 130 130 135
+wall -18.5 44 solid
+wall -17.75 44 43
+wall -17.75 38 solid
+wall -18.5 38 47
 
 # room 46
-room -0.98 2.22 130 130 135
-wall 9.25 -19 solid
-wall 9.625 -19 48
-wall 9.625 -22 solid
-wall 9.25 -22 44
+room -0.98 5.1 130 130 135
+wall 18.5 -38 solid
+wall 19.25 -38 48
+wall 19.25 -44 solid
+wall 18.5 -44 44
 
 # room 47
-room -0.98 2.22 130 130 135
-wall -9.625 22 solid
-wall -9.25 22 45
-wall -9.25 19 solid
-wall -9.625 19 49
+room -0.98 5.1 130 130 135
+wall -19.25 44 solid
+wall -18.5 44 45
+wall -18.5 38 solid
+wall -19.25 38 49
 
 # room 48
-room -1.29 1.91 130 130 135
-wall 9.625 -19 solid
-wall 10 -19 4
-wall 10 -22 solid
-wall 9.625 -22 46
+room -1.29 4.8 130 130 135
+wall 19.25 -38 solid
+wall 20 -38 4
+wall 20 -44 solid
+wall 19.25 -44 46
 
 # room 49
-room -1.29 1.91 130 130 135
-wall -10 22 solid
-wall -9.625 22 47
-wall -9.625 19 solid
-wall -10 19 5
+room -1.29 4.8 130 130 135
+wall -20 44 solid
+wall -19.25 44 47
+wall -19.25 38 solid
+wall -20 38 5
 
 # room 50
-room -1.29 1.91 130 130 135
-wall 14 -13.41667 52
-wall 17 -13.41667 solid
-wall 17 -14 4
-wall 14 -14 solid
+room -1.29 4.8 130 130 135
+wall 28 -26.83334 52
+wall 34 -26.83334 solid
+wall 34 -28 4
+wall 28 -28 solid
 
 # room 51
-room -1.29 1.91 130 130 135
-wall -17 14 5
-wall -14 14 solid
-wall -14 13.41667 53
-wall -17 13.41667 solid
+room -1.29 4.8 130 130 135
+wall -34 28 5
+wall -28 28 solid
+wall -28 26.83334 53
+wall -34 26.83334 solid
 
 # room 52
-room -0.98 2.22 130 130 135
-wall 14 -12.83333 54
-wall 17 -12.83333 solid
-wall 17 -13.41667 50
-wall 14 -13.41667 solid
+room -0.98 5.1 130 130 135
+wall 28 -25.66666 54
+wall 34 -25.66666 solid
+wall 34 -26.83334 50
+wall 28 -26.83334 solid
 
 # room 53
-room -0.98 2.22 130 130 135
-wall -17 13.41667 51
-wall -14 13.41667 solid
-wall -14 12.83333 55
-wall -17 12.83333 solid
+room -0.98 5.1 130 130 135
+wall -34 26.83334 51
+wall -28 26.83334 solid
+wall -28 25.66666 55
+wall -34 25.66666 solid
 
 # room 54
-room -0.68 2.52 130 130 135
-wall 14 -12.25 56
-wall 17 -12.25 solid
-wall 17 -12.83333 52
-wall 14 -12.83333 solid
+room -0.68 5.4 130 130 135
+wall 28 -24.5 56
+wall 34 -24.5 solid
+wall 34 -25.66666 52
+wall 28 -25.66666 solid
 
 # room 55
-room -0.68 2.52 130 130 135
-wall -17 12.83333 53
-wall -14 12.83333 solid
-wall -14 12.25 57
-wall -17 12.25 solid
+room -0.68 5.4 130 130 135
+wall -34 25.66666 53
+wall -28 25.66666 solid
+wall -28 24.5 57
+wall -34 24.5 solid
 
 # room 56
-room -0.37 2.83 130 130 135
-wall 14 -11.66667 58
-wall 17 -11.66667 solid
-wall 17 -12.25 54
-wall 14 -12.25 solid
+room -0.37 5.7 130 130 135
+wall 28 -23.33334 58
+wall 34 -23.33334 solid
+wall 34 -24.5 54
+wall 28 -24.5 solid
 
 # room 57
-room -0.37 2.83 130 130 135
-wall -17 12.25 55
-wall -14 12.25 solid
-wall -14 11.66667 59
-wall -17 11.66667 solid
+room -0.37 5.7 130 130 135
+wall -34 24.5 55
+wall -28 24.5 solid
+wall -28 23.33334 59
+wall -34 23.33334 solid
 
 # room 58
-room -0.06 3.14 130 130 135
-wall 14 -11.08333 60
-wall 17 -11.08333 solid
-wall 17 -11.66667 56
-wall 14 -11.66667 solid
+room -0.06 6 130 130 135
+wall 28 -22.16666 60
+wall 34 -22.16666 solid
+wall 34 -23.33334 56
+wall 28 -23.33334 solid
 
 # room 59
-room -0.06 3.14 130 130 135
-wall -17 11.66667 57
-wall -14 11.66667 solid
-wall -14 11.08333 61
-wall -17 11.08333 solid
+room -0.06 6 130 130 135
+wall -34 23.33334 57
+wall -28 23.33334 solid
+wall -28 22.16666 61
+wall -34 22.16666 solid
 
 # room 60
-room 0.25 3.45 130 130 135
-wall 14 -10.5 62
-wall 17 -10.5 solid
-wall 17 -11.08333 58
-wall 14 -11.08333 solid
+room 0.25 6.3 130 130 135
+wall 28 -21 62
+wall 34 -21 solid
+wall 34 -22.16666 58
+wall 28 -22.16666 solid
 
 # room 61
-room 0.25 3.45 130 130 135
-wall -17 11.08333 59
-wall -14 11.08333 solid
-wall -14 10.5 63
-wall -17 10.5 solid
+room 0.25 6.3 130 130 135
+wall -34 22.16666 59
+wall -28 22.16666 solid
+wall -28 21 63
+wall -34 21 solid
 
 # room 62
-room 0.55 3.75 130 130 135
-wall 14 -9.916667 64
-wall 17 -9.916667 solid
-wall 17 -10.5 60
-wall 14 -10.5 solid
+room 0.55 6.6 130 130 135
+wall 28 -19.83333 64
+wall 34 -19.83333 solid
+wall 34 -21 60
+wall 28 -21 solid
 
 # room 63
-room 0.55 3.75 130 130 135
-wall -17 10.5 61
-wall -14 10.5 solid
-wall -14 9.916667 65
-wall -17 9.916667 solid
+room 0.55 6.6 130 130 135
+wall -34 21 61
+wall -28 21 solid
+wall -28 19.83333 65
+wall -34 19.83333 solid
 
 # room 64
-room 0.86 4.06 130 130 135
-wall 14 -9.333333 66
-wall 17 -9.333333 solid
-wall 17 -9.916667 62
-wall 14 -9.916667 solid
+room 0.86 6.9 130 130 135
+wall 28 -18.66667 66
+wall 34 -18.66667 solid
+wall 34 -19.83333 62
+wall 28 -19.83333 solid
 
 # room 65
-room 0.86 4.06 130 130 135
-wall -17 9.916667 63
-wall -14 9.916667 solid
-wall -14 9.333333 67
-wall -17 9.333333 solid
+room 0.86 6.9 130 130 135
+wall -34 19.83333 63
+wall -28 19.83333 solid
+wall -28 18.66667 67
+wall -34 18.66667 solid
 
 # room 66
-room 1.17 4.37 130 130 135
-wall 14 -8.75 68
-wall 17 -8.75 solid
-wall 17 -9.333333 64
-wall 14 -9.333333 solid
+room 1.17 7.2 130 130 135
+wall 28 -17.5 68
+wall 34 -17.5 solid
+wall 34 -18.66667 64
+wall 28 -18.66667 solid
 
 # room 67
-room 1.17 4.37 130 130 135
-wall -17 9.333333 65
-wall -14 9.333333 solid
-wall -14 8.75 69
-wall -17 8.75 solid
+room 1.17 7.2 130 130 135
+wall -34 18.66667 65
+wall -28 18.66667 solid
+wall -28 17.5 69
+wall -34 17.5 solid
 
 # room 68
-room 1.48 4.68 130 130 135
-wall 14 -8.166667 70
-wall 17 -8.166667 solid
-wall 17 -8.75 66
-wall 14 -8.75 solid
+room 1.48 7.5 130 130 135
+wall 28 -16.33333 70
+wall 34 -16.33333 solid
+wall 34 -17.5 66
+wall 28 -17.5 solid
 
 # room 69
-room 1.48 4.68 130 130 135
-wall -17 8.75 67
-wall -14 8.75 solid
-wall -14 8.166667 71
-wall -17 8.166667 solid
+room 1.48 7.5 130 130 135
+wall -34 17.5 67
+wall -28 17.5 solid
+wall -28 16.33333 71
+wall -34 16.33333 solid
 
 # room 70
-room 1.78 4.98 130 130 135
-wall 14 -7.583333 72
-wall 17 -7.583333 solid
-wall 17 -8.166667 68
-wall 14 -8.166667 solid
+room 1.78 7.8 130 130 135
+wall 28 -15.16667 72
+wall 34 -15.16667 solid
+wall 34 -16.33333 68
+wall 28 -16.33333 solid
 
 # room 71
-room 1.78 4.98 130 130 135
-wall -17 8.166667 69
-wall -14 8.166667 solid
-wall -14 7.583333 73
-wall -17 7.583333 solid
+room 1.78 7.8 130 130 135
+wall -34 16.33333 69
+wall -28 16.33333 solid
+wall -28 15.16667 73
+wall -34 15.16667 solid
 
 # room 72
-room 2.09 5.29 130 130 135
-wall 14 -7 2
-wall 17 -7 solid
-wall 17 -7.583333 70
-wall 14 -7.583333 solid
+room 2.09 8.1 130 130 135
+wall 28 -14 2
+wall 34 -14 solid
+wall 34 -15.16667 70
+wall 28 -15.16667 solid
 
 # room 73
-room 2.09 5.29 130 130 135
-wall -17 7.583333 71
-wall -14 7.583333 solid
-wall -14 7 3
-wall -17 7 solid
+room 2.09 8.1 130 130 135
+wall -34 15.16667 71
+wall -28 15.16667 solid
+wall -28 14 3
+wall -34 14 solid
 
 # room 74
-room 1.2 4.4 130 130 135
-wall -20 -21 78
-wall -17 -21 76
-wall -17 -24 solid
-wall -20 -24 solid
+room 1.2 7.2 130 130 135
+wall -40 -42 78
+wall -34 -42 76
+wall -34 -48 solid
+wall -40 -48 solid
 
 # room 75
-room 1.2 4.4 130 130 135
-wall 17 24 solid
-wall 20 24 solid
-wall 20 21 79
-wall 17 21 77
+room 1.2 7.2 130 130 135
+wall 34 48 solid
+wall 40 48 solid
+wall 40 42 79
+wall 34 42 77
 
 # room 76
-room 1.2 4.4 130 130 135
-wall -17 -21 solid
-wall -5 -21 0
-wall -5 -24 solid
-wall -17 -24 74
+room 1.2 7.2 130 130 135
+wall -34 -42 solid
+wall -10 -42 0
+wall -10 -48 solid
+wall -34 -48 74
 
 # room 77
-room 1.2 4.4 130 130 135
-wall 5 24 solid
-wall 17 24 75
-wall 17 21 solid
-wall 5 21 1
+room 1.2 7.2 130 130 135
+wall 10 48 solid
+wall 34 48 75
+wall 34 42 solid
+wall 10 42 1
 
 # room 78
-room 1.44 4.64 130 130 135
-wall -20 -17 80
-wall -17 -17 solid
-wall -17 -21 74
-wall -20 -21 solid
+room 1.44 7.5 130 130 135
+wall -40 -34 80
+wall -34 -34 solid
+wall -34 -42 74
+wall -40 -42 solid
 
 # room 79
-room 1.44 4.64 130 130 135
-wall 17 21 75
-wall 20 21 solid
-wall 20 17 81
-wall 17 17 solid
+room 1.44 7.5 130 130 135
+wall 34 42 75
+wall 40 42 solid
+wall 40 34 81
+wall 34 34 solid
 
 # room 80
-room 1.68 4.88 130 130 135
-wall -20 -13 82
-wall -17 -13 solid
-wall -17 -17 78
-wall -20 -17 solid
+room 1.68 7.7 130 130 135
+wall -40 -26 82
+wall -34 -26 solid
+wall -34 -34 78
+wall -40 -34 solid
 
 # room 81
-room 1.68 4.88 130 130 135
-wall 17 17 79
-wall 20 17 solid
-wall 20 13 83
-wall 17 13 solid
+room 1.68 7.7 130 130 135
+wall 34 34 79
+wall 40 34 solid
+wall 40 26 83
+wall 34 26 solid
 
 # room 82
-room 1.92 5.12 130 130 135
-wall -20 -9 84
-wall -17 -9 solid
-wall -17 -13 80
-wall -20 -13 solid
+room 1.92 8 130 130 135
+wall -40 -18 84
+wall -34 -18 solid
+wall -34 -26 80
+wall -40 -26 solid
 
 # room 83
-room 1.92 5.12 130 130 135
-wall 17 13 81
-wall 20 13 solid
-wall 20 9 85
-wall 17 9 solid
+room 1.92 8 130 130 135
+wall 34 26 81
+wall 40 26 solid
+wall 40 18 85
+wall 34 18 solid
 
 # room 84
-room 2.16 5.36 130 130 135
-wall -20 -5 3
-wall -17 -5 solid
-wall -17 -9 82
-wall -20 -9 solid
+room 2.16 8.2 130 130 135
+wall -40 -10 3
+wall -34 -10 solid
+wall -34 -18 82
+wall -40 -18 solid
 
 # room 85
-room 2.16 5.36 130 130 135
-wall 17 9 83
-wall 20 9 solid
-wall 20 5 2
-wall 17 5 solid
+room 2.16 8.2 130 130 135
+wall 34 18 83
+wall 40 18 solid
+wall 40 10 2
+wall 34 10 solid
 
 # room 86
-room -1.6 1.6 190 90 110
-wall -1.5 -14 90
-wall 1.5 -14 88
-wall 1.5 -17 solid
-wall -1.5 -17 solid
+room -1.6 4.4 190 90 110
+wall -3 -28 90
+wall 3 -28 88
+wall 3 -34 solid
+wall -3 -34 solid
 
 # room 87
-room -1.6 1.6 190 90 110
-wall -1.5 17 solid
-wall 1.5 17 solid
-wall 1.5 14 91
-wall -1.5 14 89
+room -1.6 4.4 190 90 110
+wall -3 34 solid
+wall 3 34 solid
+wall 3 28 91
+wall -3 28 89
 
 # room 88
-room -1.6 1.6 190 90 110
-wall 1.5 -14 solid
-wall 10 -14 4
-wall 10 -17 solid
-wall 1.5 -17 86
+room -1.6 4.4 190 90 110
+wall 3 -28 solid
+wall 20 -28 4
+wall 20 -34 solid
+wall 3 -34 86
 
 # room 89
-room -1.6 1.6 190 90 110
-wall -10 17 solid
-wall -1.5 17 87
-wall -1.5 14 solid
-wall -10 14 5
+room -1.6 4.4 190 90 110
+wall -20 34 solid
+wall -3 34 87
+wall -3 28 solid
+wall -20 28 5
 
 # room 90
-room -1.6 1.6 190 90 110
-wall -1.5 -4 11
-wall 1.5 -4 solid
-wall 1.5 -14 86
-wall -1.5 -14 solid
+room -1.6 4.4 190 90 110
+wall -3 -8 11
+wall 3 -8 solid
+wall 3 -28 86
+wall -3 -28 solid
 
 # room 91
-room -1.6 1.6 190 90 110
-wall -1.5 14 87
-wall 1.5 14 solid
-wall 1.5 4 11
-wall -1.5 4 solid
+room -1.6 4.4 190 90 110
+wall -3 28 87
+wall 3 28 solid
+wall 3 8 11
+wall -3 8 solid
 
 # room 92
-room -1.29 1.91 190 90 110
-wall 4 4 solid
-wall 4.75 4 94
-wall 4.75 1 solid
-wall 4 1 11
+room -1.29 4.8 190 90 110
+wall 8 8 solid
+wall 9.5 8 94
+wall 9.5 2 solid
+wall 8 2 11
 
 # room 93
-room -1.29 1.91 190 90 110
-wall -4.75 -1 solid
-wall -4 -1 11
-wall -4 -4 solid
-wall -4.75 -4 95
+room -1.29 4.8 190 90 110
+wall -9.5 -2 solid
+wall -8 -2 11
+wall -8 -8 solid
+wall -9.5 -8 95
 
 # room 94
-room -0.98 2.22 190 90 110
-wall 4.75 4 solid
-wall 5.5 4 96
-wall 5.5 1 solid
-wall 4.75 1 92
+room -0.98 5.1 190 90 110
+wall 9.5 8 solid
+wall 11 8 96
+wall 11 2 solid
+wall 9.5 2 92
 
 # room 95
-room -0.98 2.22 190 90 110
-wall -5.5 -1 solid
-wall -4.75 -1 93
-wall -4.75 -4 solid
-wall -5.5 -4 97
+room -0.98 5.1 190 90 110
+wall -11 -2 solid
+wall -9.5 -2 93
+wall -9.5 -8 solid
+wall -11 -8 97
 
 # room 96
-room -0.68 2.52 190 90 110
-wall 5.5 4 solid
-wall 6.25 4 98
-wall 6.25 1 solid
-wall 5.5 1 94
+room -0.68 5.4 190 90 110
+wall 11 8 solid
+wall 12.5 8 98
+wall 12.5 2 solid
+wall 11 2 94
 
 # room 97
-room -0.68 2.52 190 90 110
-wall -6.25 -1 solid
-wall -5.5 -1 95
-wall -5.5 -4 solid
-wall -6.25 -4 99
+room -0.68 5.4 190 90 110
+wall -12.5 -2 solid
+wall -11 -2 95
+wall -11 -8 solid
+wall -12.5 -8 99
 
 # room 98
-room -0.37 2.83 190 90 110
-wall 6.25 4 solid
-wall 7 4 100
-wall 7 1 solid
-wall 6.25 1 96
+room -0.37 5.7 190 90 110
+wall 12.5 8 solid
+wall 14 8 100
+wall 14 2 solid
+wall 12.5 2 96
 
 # room 99
-room -0.37 2.83 190 90 110
-wall -7 -1 solid
-wall -6.25 -1 97
-wall -6.25 -4 solid
-wall -7 -4 101
+room -0.37 5.7 190 90 110
+wall -14 -2 solid
+wall -12.5 -2 97
+wall -12.5 -8 solid
+wall -14 -8 101
 
 # room 100
-room -0.06 3.14 190 90 110
-wall 7 4 solid
-wall 7.75 4 102
-wall 7.75 1 solid
-wall 7 1 98
+room -0.06 6 190 90 110
+wall 14 8 solid
+wall 15.5 8 102
+wall 15.5 2 solid
+wall 14 2 98
 
 # room 101
-room -0.06 3.14 190 90 110
-wall -7.75 -1 solid
-wall -7 -1 99
-wall -7 -4 solid
-wall -7.75 -4 103
+room -0.06 6 190 90 110
+wall -15.5 -2 solid
+wall -14 -2 99
+wall -14 -8 solid
+wall -15.5 -8 103
 
 # room 102
-room 0.25 3.45 190 90 110
-wall 7.75 4 solid
-wall 8.5 4 104
-wall 8.5 1 solid
-wall 7.75 1 100
+room 0.25 6.3 190 90 110
+wall 15.5 8 solid
+wall 17 8 104
+wall 17 2 solid
+wall 15.5 2 100
 
 # room 103
-room 0.25 3.45 190 90 110
-wall -8.5 -1 solid
-wall -7.75 -1 101
-wall -7.75 -4 solid
-wall -8.5 -4 105
+room 0.25 6.3 190 90 110
+wall -17 -2 solid
+wall -15.5 -2 101
+wall -15.5 -8 solid
+wall -17 -8 105
 
 # room 104
-room 0.55 3.75 190 90 110
-wall 8.5 4 solid
-wall 9.25 4 106
-wall 9.25 1 solid
-wall 8.5 1 102
+room 0.55 6.6 190 90 110
+wall 17 8 solid
+wall 18.5 8 106
+wall 18.5 2 solid
+wall 17 2 102
 
 # room 105
-room 0.55 3.75 190 90 110
-wall -9.25 -1 solid
-wall -8.5 -1 103
-wall -8.5 -4 solid
-wall -9.25 -4 107
+room 0.55 6.6 190 90 110
+wall -18.5 -2 solid
+wall -17 -2 103
+wall -17 -8 solid
+wall -18.5 -8 107
 
 # room 106
-room 0.86 4.06 190 90 110
-wall 9.25 4 solid
-wall 10 4 108
-wall 10 1 solid
-wall 9.25 1 104
+room 0.86 6.9 190 90 110
+wall 18.5 8 solid
+wall 20 8 108
+wall 20 2 solid
+wall 18.5 2 104
 
 # room 107
-room 0.86 4.06 190 90 110
-wall -10 -1 solid
-wall -9.25 -1 105
-wall -9.25 -4 solid
-wall -10 -4 109
+room 0.86 6.9 190 90 110
+wall -20 -2 solid
+wall -18.5 -2 105
+wall -18.5 -8 solid
+wall -20 -8 109
 
 # room 108
-room 1.17 4.37 190 90 110
-wall 10 4 solid
-wall 10.75 4 110
-wall 10.75 1 solid
-wall 10 1 106
+room 1.17 7.2 190 90 110
+wall 20 8 solid
+wall 21.5 8 110
+wall 21.5 2 solid
+wall 20 2 106
 
 # room 109
-room 1.17 4.37 190 90 110
-wall -10.75 -1 solid
-wall -10 -1 107
-wall -10 -4 solid
-wall -10.75 -4 111
+room 1.17 7.2 190 90 110
+wall -21.5 -2 solid
+wall -20 -2 107
+wall -20 -8 solid
+wall -21.5 -8 111
 
 # room 110
-room 1.48 4.68 190 90 110
-wall 10.75 4 solid
-wall 11.5 4 112
-wall 11.5 1 solid
-wall 10.75 1 108
+room 1.48 7.5 190 90 110
+wall 21.5 8 solid
+wall 23 8 112
+wall 23 2 solid
+wall 21.5 2 108
 
 # room 111
-room 1.48 4.68 190 90 110
-wall -11.5 -1 solid
-wall -10.75 -1 109
-wall -10.75 -4 solid
-wall -11.5 -4 113
+room 1.48 7.5 190 90 110
+wall -23 -2 solid
+wall -21.5 -2 109
+wall -21.5 -8 solid
+wall -23 -8 113
 
 # room 112
-room 1.78 4.98 190 90 110
-wall 11.5 4 solid
-wall 12.25 4 114
-wall 12.25 1 solid
-wall 11.5 1 110
+room 1.78 7.8 190 90 110
+wall 23 8 solid
+wall 24.5 8 114
+wall 24.5 2 solid
+wall 23 2 110
 
 # room 113
-room 1.78 4.98 190 90 110
-wall -12.25 -1 solid
-wall -11.5 -1 111
-wall -11.5 -4 solid
-wall -12.25 -4 115
+room 1.78 7.8 190 90 110
+wall -24.5 -2 solid
+wall -23 -2 111
+wall -23 -8 solid
+wall -24.5 -8 115
 
 # room 114
-room 2.09 5.29 190 90 110
-wall 12.25 4 solid
-wall 13 4 2
-wall 13 1 solid
-wall 12.25 1 112
+room 2.09 8.1 190 90 110
+wall 24.5 8 solid
+wall 26 8 2
+wall 26 2 solid
+wall 24.5 2 112
 
 # room 115
-room 2.09 5.29 190 90 110
-wall -13 -1 solid
-wall -12.25 -1 113
-wall -12.25 -4 solid
-wall -13 -4 3
+room 2.09 8.1 190 90 110
+wall -26 -2 solid
+wall -24.5 -2 113
+wall -24.5 -8 solid
+wall -26 -8 3

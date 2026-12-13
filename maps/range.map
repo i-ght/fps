@@ -1,0 +1,39 @@
+start 0 -26 90 0
+# near, middle and far, standing
+target -8 -10 0 -8 -10 0
+target 0 6 0 0 6 0
+target 8 24 0 8 24 0
+# walking across: slow, running, fast
+target -14 0 0 14 0 4
+target 14 14 0 -14 14 7
+target -14 28 0 14 28 10
+# running at you and away
+target 14 -18 0 14 22 7
+# in the raised window room, and deep in the tunnel behind it
+target -6 37 1 6 37 5
+target 0 58 2 0 58 0
+
+# room 0
+room 0 10 210 200 180
+wall -16 32 solid
+wall -8 32 1
+wall 8 32 solid
+wall 16 32 solid
+wall 16 -30 solid
+wall -16 -30 solid
+
+# room 1
+room 1.6 7 90 150 200
+wall -8 42 solid
+wall -3 42 2
+wall 3 42 solid
+wall 8 42 solid
+wall 8 32 0
+wall -8 32 solid
+
+# room 2
+room 1.6 6 110 170 120
+wall -3 62 solid
+wall 3 62 solid
+wall 3 42 1
+wall -3 42 solid

@@ -9,6 +9,8 @@ static const float MIN_WALL     = 0.05f;   /* metres */
 static const float MIN_HEIGHT   = 2.0f;
 static const float MAX_DISTANCE = 1000.0f; /* from 0,0; keeps the maths accurate */
 static const float START_MARGIN = 0.01f;
+static const float TARGET_MARGIN = 0.35f; /* so a target never reaches into the next room */
+static const float MAX_TARGET_SPEED = 20.0f;
 static const float TOLERANCE    = 0.0001f;
 
 const char *const map_result_text[MAP_RESULT_COUNT] = {
@@ -24,6 +26,10 @@ const char *const map_result_text[MAP_RESULT_COUNT] = {
     [MAP_LAST_ROOM]        = "A map needs at least one room",
     [MAP_NO_MATCH]         = "No free wall with the same two corners to connect to",
     [MAP_NOT_ON_WALL]      = "No grid point on the wall there",
+    [MAP_BAD_TARGET]       = "Targets must stay inside their room, off the walls",
+    [MAP_TOO_MANY_TARGETS] = "Too many targets",
+    [MAP_BAD_COURSE]       = "A timed course lists a room that doesn't exist",
+    [MAP_IN_COURSE]        = "That room is part of a timed course",
     [MAP_FILE_MISSING]     = "Map file not found",
     [MAP_FILE_BAD]         = "Map file has a mistake in it",
     [MAP_NOT_SAVED]        = "COULD NOT SAVE the map file",
@@ -92,6 +98,24 @@ enum MapResult map_check(const struct Map *const map)
         }
     }
 
+    for (int i = 0; i < map->target_count; i++) {
+        const struct Target *const t = &map->targets[i];
+        if (t->sector < 0 || t->sector >= map->sector_count) return MAP_BAD_TARGET;
+        if (!(t->speed >= 0 && t->speed <= MAX_TARGET_SPEED)) return MAP_BAD_TARGET;
+        const struct Sector *const s = &map->sectors[t->sector];
+        for (int n = 0; n < s->wall_count; n++) {
+            const struct Vec2 a = s->walls[n].start, b = wall_end(s, n);
+            if (!(inside_distance(a, b, t->a) >= TARGET_MARGIN &&
+                  inside_distance(a, b, t->b) >= TARGET_MARGIN)) return MAP_BAD_TARGET;
+        }
+    }
+    for (int i = 0; i < map->course_count; i++) {
+        const struct Course *const course = &map->courses[i];
+        if (course->room_count < 1) return MAP_BAD_COURSE;
+        for (int n = 0; n < course->room_count; n++)
+            if (course->rooms[n] < 0 || course->rooms[n] >= map->sector_count) return MAP_BAD_COURSE;
+    }
+
     if (map->start_sector < 0 || map->start_sector >= map->sector_count) return MAP_START_OUTSIDE;
     const struct Sector *const s = &map->sectors[map->start_sector];
     for (int i = 0; i < s->wall_count; i++) {
@@ -106,18 +130,36 @@ void map_new(struct Map *const map)
     *map = (struct Map){
         .start_degrees = 90,
         .sector_count = 1,
-        .sectors = { { 0, 3, { 210, 200, 180 }, 4, {
-            { { -4,  4 }, SOLID }, { {  4,  4 }, SOLID },
-            { {  4, -4 }, SOLID }, { { -4, -4 }, SOLID },
+        .sectors = { { 0, 6, { 210, 200, 180 }, 4, {
+            { { -8,  8 }, SOLID }, { {  8,  8 }, SOLID },
+            { {  8, -8 }, SOLID }, { { -8, -8 }, SOLID },
         } } },
     };
 }
 
 /* Map files are text, one thing per line:
      start <x> <y> <degrees> <room>
+     guide                    (optional: show the strafe jumping trainer)
+     target <x> <y> <room> <x2> <y2> <speed>   (optional: walks between two places)
+     course <name> <room> <room> ...   (optional: a timed run, see struct Course)
      room <floor> <ceiling> <red> <green> <blue>
      wall <x> <y> <solid, or number of the room behind it>
    Walls belong to the room above them. Rooms are numbered from 0 in file order. */
+static enum MapResult read_course(struct Map *const map, const char *const text)
+{
+    if (map->course_count == MAX_COURSES) return MAP_FILE_BAD;
+    struct Course *const course = &map->courses[map->course_count++];
+    int at = 0, used = 0;
+    if (sscanf(text, "%*s %15s%n", course->name, &at) != 1) return MAP_FILE_BAD;
+    while (course->room_count < MAX_COURSE_ROOMS &&
+           sscanf(text + at, "%d%n", &course->rooms[course->room_count], &used) == 1) {
+        course->room_count++;
+        at += used;
+    }
+    char extra[2];
+    return sscanf(text + at, "%1s", extra) == 1 ? MAP_FILE_BAD : MAP_OK;
+}
+
 static enum MapResult read_line(struct Map *const map, const char *const text)
 {
     char word[16] = "", extra[2] = "", target[16] = "";
@@ -127,6 +169,17 @@ static enum MapResult read_line(struct Map *const map, const char *const text)
         return sscanf(text, "%*s %f %f %d %d %1s", &map->start.x, &map->start.y,
                       &map->start_degrees, &map->start_sector, extra) == 4 ? MAP_OK : MAP_FILE_BAD;
     }
+    if (strcmp(word, "guide") == 0) {
+        map->guide = GUIDE_ON;
+        return sscanf(text, "%*s %1s", extra) == 1 ? MAP_FILE_BAD : MAP_OK;
+    }
+    if (strcmp(word, "target") == 0) {
+        if (map->target_count == MAX_TARGETS) return MAP_TOO_MANY_TARGETS;
+        struct Target *const t = &map->targets[map->target_count++];
+        return sscanf(text, "%*s %f %f %d %f %f %f %1s", &t->a.x, &t->a.y, &t->sector,
+                      &t->b.x, &t->b.y, &t->speed, extra) == 6 ? MAP_OK : MAP_FILE_BAD;
+    }
+    if (strcmp(word, "course") == 0) return read_course(map, text);
     if (strcmp(word, "room") == 0) {
         if (map->sector_count == MAX_SECTORS) return MAP_TOO_MANY_ROOMS;
         struct Sector *const s = &map->sectors[map->sector_count++];
@@ -184,6 +237,18 @@ enum MapResult map_save(const struct Map *const map, const char *const path)
 
     fprintf(f, "start %.7g %.7g %d %d\n", map->start.x, map->start.y,
             map->start_degrees, map->start_sector);
+    if (map->guide == GUIDE_ON) fprintf(f, "guide\n");
+    for (int i = 0; i < map->target_count; i++) {
+        const struct Target *const t = &map->targets[i];
+        fprintf(f, "target %.7g %.7g %d %.7g %.7g %.7g\n", t->a.x, t->a.y, t->sector,
+                t->b.x, t->b.y, t->speed);
+    }
+    for (int i = 0; i < map->course_count; i++) {
+        const struct Course *const course = &map->courses[i];
+        fprintf(f, "course %s", course->name);
+        for (int n = 0; n < course->room_count; n++) fprintf(f, " %d", course->rooms[n]);
+        fprintf(f, "\n");
+    }
     for (int n = 0; n < map->sector_count; n++) {
         const struct Sector *const s = &map->sectors[n];
         fprintf(f, "\n# room %d\nroom %.7g %.7g %d %d %d\n", n, s->floor, s->ceiling,

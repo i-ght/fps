@@ -11,6 +11,10 @@ enum MapResult add_room(struct Map *const map, const struct Vec2 *const corners,
                         const struct Sector style);
 enum MapResult delete_room(struct Map *const map, const int s);
 
+/* A standing target. */
+enum MapResult add_target(struct Map *const map, const int s, const struct Vec2 at);
+void remove_target(struct Map *const map, const int i);
+
 /* Move a corner, taking along the same corner of every room connected there. */
 void move_corner(struct Map *const map, const int s, const int i, const struct Vec2 to);
 

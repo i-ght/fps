@@ -2,34 +2,106 @@
 
 #include <math.h>
 
-enum { COLLIDE_PASSES = 3, COLLIDE_REACH = 2, MAX_ROOMS_PER_TICK = 8 };
+enum { COLLIDE_PASSES = 3, TOUCH_REACH = 3, MAX_ROOMS_PER_TICK = 8 };
+enum Fit { BLOCKED, FITS };
 
-static const float DT            = 1.0f / TICK_RATE;
-static const float MOVE_SPEED    = 5.0f; /* metres per second */
+static const float DT = 1.0f / TICK_RATE;
+
+/* ---- Tune the feel here. Metres and seconds. ---- */
+static const float RUN_SPEED     = 10.0f;
+static const float GROUND_ACCEL  = 10.0f; /* higher = reach full speed sooner */
+static const float AIR_ACCEL     = 1.0f;  /* higher = more steering in the air */
+static const float MAX_SPEED     = 40.0f; /* a safety limit: strafe jumping rarely gets near it */
+static const float FRICTION      = 6.0f;  /* higher = stop sooner */
+static const float STOP_SPEED    = 3.0f;  /* below this, friction stops fading */
+static const float GRAVITY       = 25.0f;
+static const float JUMP_SPEED    = 8.4f;  /* jump height = this squared / 2 / GRAVITY */
+static const float STEP_HEIGHT   = 0.45f; /* walk up this without jumping */
+static const float EYE_CATCH_UP  = 14.0f; /* higher = stairs feel sharper */
+
 static const float PLAYER_RADIUS = 0.3f;
-static const float PORTAL_GAP    = 0.0001f; /* never stand closer to a portal line */
+static const float PLAYER_HEIGHT = 1.8f;
 
-/* Push the player out of a sector's solid walls. Only the part of the movement
-   going into the wall is undone, so you slide along it. Walls just through a
-   nearby portal count too, up to reach portals away. */
+static const float MAX_MOVE      = 0.1f;  /* longer moves are checked in several steps */
+static const float MAX_FALL      = 40.0f;
+static const float MAX_EYE_LAG   = 0.5f;
+static const float EYE_MARGIN    = 0.05f; /* keep the eye off floors and ceilings */
+
+static const float PORTAL_GAP    = 0.0001f; /* never stand closer to a portal line */
+static const float SKIN          = 0.001f;  /* closer than this to the edge isn't touching */
+
+/* The heights the player's body has room in. */
+struct Space { float floor, ceiling; };
+
+static struct Space space_in(const struct Sector *const s)
+{
+    return (struct Space){ s->floor, s->ceiling };
+}
+
+static struct Space narrow(const struct Space space, const struct Sector *const s)
+{
+    return (struct Space){ fmaxf(space.floor, s->floor), fminf(space.ceiling, s->ceiling) };
+}
+
+/* Can a player in this space also reach into this sector? Their body is then in
+   both at once, so there must be headroom for both together. */
+static enum Fit fits(const struct Player *const p, const struct Space space,
+                     const struct Sector *const s)
+{
+    const struct Space both = narrow(space, s);
+    if (s->floor - p->z > STEP_HEIGHT + SKIN) return BLOCKED;
+    return both.ceiling - fmaxf(p->z, both.floor) >= PLAYER_HEIGHT - SKIN ? FITS : BLOCKED;
+}
+
+static struct Vec2 nearest_point(const struct Vec2 a, const struct Vec2 b, const struct Vec2 p)
+{
+    const float t = fminf(fmaxf(along(a, b, p), 0), 1);
+    return (struct Vec2){ a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t };
+}
+
+/* Push the player out of walls, ledges too high to step on and gaps too low to
+   enter. Only the movement going into the wall is lost, so you slide along it.
+   Walls just through a nearby portal count too, up to reach portals away. */
 static void collide(struct Player *const p, const struct Map *const map, const int sector,
-                    const int reach)
+                    const int reach, const struct Space space)
 {
     const struct Sector *const s = &map->sectors[sector];
     for (int i = 0; i < s->wall_count; i++) {
-        const struct Vec2 a = s->walls[i].start, b = wall_end(s, i);
-        const float t = fminf(fmaxf(along(a, b, p->pos), 0), 1);
-        const struct Vec2 nearest = { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t };
-        const float dx = p->pos.x - nearest.x, dy = p->pos.y - nearest.y;
-        const float dist = sqrtf(dx * dx + dy * dy);
+        const struct Vec2 near = nearest_point(s->walls[i].start, wall_end(s, i), p->pos);
+        const float dx = p->pos.x - near.x, dy = p->pos.y - near.y;
+        const float dist = hypotf(dx, dy);
         if (dist >= PLAYER_RADIUS) continue;
 
-        if (s->walls[i].neighbour != SOLID) {
-            if (reach > 0) collide(p, map, s->walls[i].neighbour, reach - 1);
+        const int other = s->walls[i].neighbour;
+        if (other != SOLID && fits(p, space, &map->sectors[other]) == FITS) {
+            if (reach > 0)
+                collide(p, map, other, reach - 1, narrow(space, &map->sectors[other]));
         } else if (dist > 0) {
-            p->pos.x = nearest.x + dx / dist * PLAYER_RADIUS;
-            p->pos.y = nearest.y + dy / dist * PLAYER_RADIUS;
+            const float nx = dx / dist, ny = dy / dist;
+            p->pos.x = near.x + nx * PLAYER_RADIUS;
+            p->pos.y = near.y + ny * PLAYER_RADIUS;
+            const float into = fminf(p->velocity.x * nx + p->velocity.y * ny, 0);
+            p->velocity.x -= nx * into;
+            p->velocity.y -= ny * into;
         }
+    }
+}
+
+/* Narrow space down to what every sector touching the player's body allows. You
+   stand on the highest floor under any part of you. */
+static void touch(const struct Player *const p, const struct Map *const map, const int sector,
+                  const int reach, struct Space *const space)
+{
+    const struct Sector *const s = &map->sectors[sector];
+    *space = narrow(*space, s);
+    if (reach == 0) return;
+
+    for (int i = 0; i < s->wall_count; i++) {
+        const int other = s->walls[i].neighbour;
+        if (other == SOLID || fits(p, *space, &map->sectors[other]) == BLOCKED) continue;
+        const struct Vec2 near = nearest_point(s->walls[i].start, wall_end(s, i), p->pos);
+        if (hypotf(p->pos.x - near.x, p->pos.y - near.y) < PLAYER_RADIUS - SKIN)
+            touch(p, map, other, reach - 1, space);
     }
 }
 
@@ -72,10 +144,9 @@ static void keep_off_portals(struct Player *const p, const struct Sector *const 
     }
 }
 
-/* Follow the player's step through any portals. If it somehow ends up inside a
-   solid wall, undo the step. */
-static void change_rooms(struct Player *const p, const struct Map *const map,
-                         const struct Vec2 from)
+/* Follow the player's step through any portals. BLOCKED = it ended in a wall. */
+static enum Fit change_rooms(struct Player *const p, const struct Map *const map,
+                             const struct Vec2 from)
 {
     int sector = p->sector;
     for (int n = 0; n < MAX_ROOMS_PER_TICK; n++) {
@@ -84,33 +155,172 @@ static void change_rooms(struct Player *const p, const struct Map *const map,
         if (i == NO_WALL) {
             p->sector = sector;
             keep_off_portals(p, s);
+            return FITS;
+        }
+        sector = s->walls[i].neighbour;
+        if (sector == SOLID || fits(p, space_in(s), &map->sectors[sector]) == BLOCKED) return BLOCKED;
+    }
+    return BLOCKED;
+}
+
+static void slow_down(struct Player *const p)
+{
+    const float speed = hypotf(p->velocity.x, p->velocity.y);
+    if (speed == 0) return;
+    const float left = fmaxf(speed - fmaxf(speed, STOP_SPEED) * FRICTION * DT, 0);
+    p->velocity.x *= left / speed;
+    p->velocity.y *= left / speed;
+}
+
+/* Speed up in the wanted direction, until moving fast enough in that direction.
+   Speed in other directions is kept, and that is what makes strafe jumping work:
+   aim a little to the side of where you are flying, and you get faster. */
+static void speed_up(struct Player *const p, const struct Input in, const float accel)
+{
+    /* Stop diagonal movement from being faster. */
+    const float len = fmaxf(hypotf(in.forward, in.right), 1);
+    const float forward = in.forward / len, right = in.right / len;
+    const float amount = hypotf(forward, right);
+    if (amount == 0) return;
+
+    const float c = cosf(p->angle), s = sinf(p->angle);
+    const struct Vec2 want = { (c * forward + s * right) / amount,
+                               (s * forward - c * right) / amount };
+    const float missing = RUN_SPEED * amount - (p->velocity.x * want.x + p->velocity.y * want.y);
+    const float gain = fminf(fmaxf(missing, 0), accel * RUN_SPEED * amount * DT);
+    p->velocity.x += want.x * gain;
+    p->velocity.y += want.y * gain;
+
+    const float speed = hypotf(p->velocity.x, p->velocity.y);
+    if (speed > MAX_SPEED) {
+        p->velocity.x *= MAX_SPEED / speed;
+        p->velocity.y *= MAX_SPEED / speed;
+    }
+}
+
+static float speed_change(const float speed, const float angle)
+{
+    const float missing = RUN_SPEED - speed * cosf(angle);
+    const float gain = fminf(fmaxf(missing, 0), AIR_ACCEL * RUN_SPEED * DT);
+    return hypotf(speed + gain * cosf(angle), gain * sinf(angle)) - speed;
+}
+
+struct StrafeZone strafe_zone(const float speed)
+{
+    const float push = AIR_ACCEL * RUN_SPEED * DT;
+    const float best = fminf((RUN_SPEED - push) / speed, 1);
+    return (struct StrafeZone){ acosf(best), acosf(best * STRAFE_GOOD),
+                                acosf(-push / (2 * speed)) };
+}
+
+float strafe_gain(const float speed, const float angle)
+{
+    return speed_change(speed, angle) / speed_change(speed, strafe_zone(speed).best);
+}
+
+static void move_sideways(struct Player *const p, const struct Map *const map)
+{
+    const float distance = hypotf(p->velocity.x, p->velocity.y) * DT;
+    const int steps = 1 + (int)(distance / MAX_MOVE);
+    const float time = DT / (float)steps;
+
+    for (int n = 0; n < steps; n++) {
+        const struct Vec2 from = p->pos;
+        p->pos.x += p->velocity.x * time;
+        p->pos.y += p->velocity.y * time;
+        const struct Sector *const here = &map->sectors[p->sector];
+        for (int i = 0; i < COLLIDE_PASSES; i++)
+            collide(p, map, p->sector, TOUCH_REACH, space_in(here));
+        if (change_rooms(p, map, from) == BLOCKED) {
+            p->pos = from;
+            p->velocity = (struct Vec2){ 0, 0 };
             return;
         }
-        if (s->walls[i].neighbour == SOLID) break;
-        sector = s->walls[i].neighbour;
     }
-    p->pos = from;
+}
+
+static void move_up_down(struct Player *const p, const struct Map *const map)
+{
+    struct Space space = space_in(&map->sectors[p->sector]);
+    touch(p, map, p->sector, TOUCH_REACH, &space);
+
+    float z = p->z;
+    if (p->ground == IN_AIR) {
+        z += p->climb * DT - GRAVITY * DT * DT / 2;
+        p->climb = fmaxf(p->climb - GRAVITY * DT, -MAX_FALL);
+    }
+    if (z > space.ceiling - PLAYER_HEIGHT) {
+        z = space.ceiling - PLAYER_HEIGHT;
+        p->climb = fminf(p->climb, 0);
+    }
+
+    /* On the ground, follow stairs down instead of flying off every step. */
+    const float reach_down = p->ground == ON_GROUND ? STEP_HEIGHT : 0;
+    p->z = z;
+    if (p->climb <= 0 && z <= space.floor + reach_down) {
+        p->z = space.floor;
+        p->climb = 0;
+        p->ground = ON_GROUND;
+    } else {
+        p->z = fmaxf(z, space.floor);
+        p->ground = IN_AIR;
+    }
+
+    /* The feet jump from step to step. The eyes glide after them. */
+    const float lag = (p->eye_lag - (p->z - z)) * (1 - EYE_CATCH_UP * DT);
+    p->eye_lag = fminf(fmaxf(lag, -MAX_EYE_LAG), MAX_EYE_LAG);
+}
+
+void turn_player(struct Player *const p, const float turn, const float look)
+{
+    p->angle -= turn;
+    p->pitch = fminf(fmaxf(p->pitch + look, -MAX_PITCH), MAX_PITCH);
+}
+
+float eye_height(const struct Map *const map, const struct Player *const p)
+{
+    const struct Sector *const here = &map->sectors[p->sector];
+    return fmaxf(fminf(p->z + EYE_HEIGHT + p->eye_lag, here->ceiling - EYE_MARGIN),
+                 here->floor + EYE_MARGIN);
 }
 
 struct Player spawn(const struct Map *const map)
 {
     const float degree = acosf(-1) / 180;
-    return (struct Player){ map->start, (float)map->start_degrees * degree, map->start_sector };
+    return (struct Player){
+        .pos = map->start,
+        .z = map->sectors[map->start_sector].floor,
+        .angle = (float)map->start_degrees * degree,
+        .ground = ON_GROUND,
+        .sector = map->start_sector,
+    };
 }
 
 void tick(struct Player *const p, const struct Map *const map, const struct Input in)
 {
-    const struct Vec2 from = p->pos;
-    p->angle -= in.turn;
+    turn_player(p, in.turn, in.look);
 
-    /* Stop diagonal movement from being faster. */
-    const float len = fmaxf(sqrtf(in.forward * in.forward + in.right * in.right), 1);
-    const float forward = in.forward / len, right = in.right / len;
+    /* Jump before friction: jumping the moment you land keeps all your speed. */
+    if (p->ground == ON_GROUND && in.jump == HELD) {
+        p->climb = JUMP_SPEED;
+        p->ground = IN_AIR;
+    }
+    if (p->ground == ON_GROUND) slow_down(p);
+    speed_up(p, in, p->ground == ON_GROUND ? GROUND_ACCEL : AIR_ACCEL);
 
-    const float c = cosf(p->angle), s = sinf(p->angle);
-    p->pos.x += (c * forward + s * right) * MOVE_SPEED * DT;
-    p->pos.y += (s * forward - c * right) * MOVE_SPEED * DT;
+    move_sideways(p, map);
+    move_up_down(p, map);
+}
 
-    for (int i = 0; i < COLLIDE_PASSES; i++) collide(p, map, p->sector, COLLIDE_REACH);
-    change_rooms(p, map, from);
+struct Player player_between(const struct Map *const map, const struct Player before,
+                             const struct Player after, const float t)
+{
+    struct Player p = after;
+    p.sector = before.sector;
+    p.pos.x = before.pos.x + (after.pos.x - before.pos.x) * t;
+    p.pos.y = before.pos.y + (after.pos.y - before.pos.y) * t;
+    if (change_rooms(&p, map, before.pos) == BLOCKED) return after;
+    p.z = before.z + (after.z - before.z) * t;
+    p.eye_lag = before.eye_lag + (after.eye_lag - before.eye_lag) * t;
+    return p;
 }

@@ -21,6 +21,8 @@ struct Player {
     float angle, pitch;  /* pitch: positive = up */
     float eye_lag;       /* smooths the view on stairs; doesn't affect the rules */
     enum Ground ground;
+    int double_jump;     /* ticks left in which a second jump goes higher; 0 = none */
+    float jumped_from;   /* height of the last jump */
     int sector;
 };
 
@@ -32,13 +34,23 @@ struct Input {
 
     enum Button fire;
     float fire_turn, fire_look; /* the part of turn and look made before the click */
+    enum Button reload, melee, grenade;
+    int cycle_gun;              /* 1 = next, -1 = previous */
+    int pick_gun;               /* 1 = the first weapon, and so on; 0 = none */
     float fire_time;            /* how far between the last two ticks the screen was, 0 to 1 */
 };
 
 void turn_player(struct Player *const p, const float turn, const float look);
 
+/* Throw the player, as a blast does. */
+void push_player(struct Player *const p, const struct Vec2 push, const float up);
+
 /* Height of the player's eye in the world. */
 float eye_height(const struct Map *const map, const struct Player *const p);
+
+/* A new player standing at a place. */
+struct Player player_at(const struct Map *const map, const struct Vec2 at, const int degrees,
+                        const int sector);
 
 /* A new player at the map's start. */
 struct Player spawn(const struct Map *const map);

@@ -64,6 +64,48 @@ enum MapResult add_room(struct Map *const map, const struct Vec2 *const corners,
     return MAP_OK;
 }
 
+enum MapResult add_teleporter(struct Map *const map, const struct Teleporter teleporter)
+{
+    if (map->teleporter_count == MAX_TELEPORTERS) return MAP_TOO_MANY_TELEPORTERS;
+    map->teleporters[map->teleporter_count++] = teleporter;
+    return MAP_OK;
+}
+
+void remove_teleporter(struct Map *const map, const int i)
+{
+    map->teleporter_count--;
+    memmove(&map->teleporters[i], &map->teleporters[i + 1],
+            (size_t)(map->teleporter_count - i) * sizeof map->teleporters[0]);
+}
+
+enum MapResult add_spawn(struct Map *const map, const struct Spawn spawn)
+{
+    if (map->spawn_count == MAX_SPAWNS) return MAP_TOO_MANY_SPAWNS;
+    map->spawns[map->spawn_count++] = spawn;
+    return MAP_OK;
+}
+
+void remove_spawn(struct Map *const map, const int i)
+{
+    map->spawn_count--;
+    memmove(&map->spawns[i], &map->spawns[i + 1],
+            (size_t)(map->spawn_count - i) * sizeof map->spawns[0]);
+}
+
+enum MapResult add_item(struct Map *const map, const enum ItemKind kind, const int s,
+                        const struct Vec2 at)
+{
+    if (map->item_count == MAX_ITEMS) return MAP_TOO_MANY_ITEMS;
+    map->items[map->item_count++] = (struct Item){ kind, at, s, 0 };
+    return MAP_OK;
+}
+
+void remove_item(struct Map *const map, const int i)
+{
+    map->item_count--;
+    memmove(&map->items[i], &map->items[i + 1], (size_t)(map->item_count - i) * sizeof map->items[0]);
+}
+
 enum MapResult add_target(struct Map *const map, const int s, const struct Vec2 at)
 {
     if (map->target_count == MAX_TARGETS) return MAP_TOO_MANY_TARGETS;
@@ -88,6 +130,13 @@ enum MapResult delete_room(struct Map *const map, const int s)
 
     for (int i = map->target_count - 1; i >= 0; i--)
         if (map->targets[i].sector == s) remove_target(map, i);
+    for (int i = map->item_count - 1; i >= 0; i--)
+        if (map->items[i].sector == s) remove_item(map, i);
+    for (int i = map->spawn_count - 1; i >= 0; i--)
+        if (map->spawns[i].sector == s) remove_spawn(map, i);
+    for (int i = map->teleporter_count - 1; i >= 0; i--)
+        if (map->teleporters[i].from_sector == s || map->teleporters[i].to_sector == s)
+            remove_teleporter(map, i);
 
     for (int i = 0; i < map->sectors[s].wall_count; i++) disconnect(map, s, i);
     map->sector_count--;
@@ -98,6 +147,14 @@ enum MapResult delete_room(struct Map *const map, const int s)
     if (map->start_sector > s) map->start_sector--;
     for (int i = 0; i < map->target_count; i++)
         if (map->targets[i].sector > s) map->targets[i].sector--;
+    for (int i = 0; i < map->item_count; i++)
+        if (map->items[i].sector > s) map->items[i].sector--;
+    for (int i = 0; i < map->spawn_count; i++)
+        if (map->spawns[i].sector > s) map->spawns[i].sector--;
+    for (int i = 0; i < map->teleporter_count; i++) {
+        if (map->teleporters[i].from_sector > s) map->teleporters[i].from_sector--;
+        if (map->teleporters[i].to_sector > s) map->teleporters[i].to_sector--;
+    }
     for (int i = 0; i < map->course_count; i++)
         for (int n = 0; n < map->courses[i].room_count; n++)
             if (map->courses[i].rooms[n] > s) map->courses[i].rooms[n]--;

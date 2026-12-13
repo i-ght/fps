@@ -1,4 +1,18 @@
 start -4 -30 90 0
+spawn -26 0 0 2
+spawn 26 -6 180 3
+spawn 10 28 180 4
+spawn -8 8 315 1
+teleport 34 -10 3 -24 -12 2 90
+teleport -30 14 2 -12 -32 0 45
+item rockets 30 0 3
+item sniper 4 30 4
+item lightning -28 8 2
+item overshield 10 13.5 60
+item camo 10 -30 0
+item grenades -28 -10 2
+item health -6 28 4
+item health 24 8 3
 
 # room 0
 room 0 8 110 170 120
@@ -19,7 +33,7 @@ wall -16 -26 solid
 room 0 11.2 210 200 180
 wall -12 12 solid
 wall 2 12 14
-wall 8 12 solid
+wall 8 12 60
 wall 12 12 solid
 wall 12 4 10
 wall 12 -2 solid
@@ -63,6 +77,7 @@ wall 14 34 solid
 wall 14 32 25
 wall 14 26 solid
 wall 14 24 solid
+wall 12 24 60
 wall 8 24 19
 wall 2 24 solid
 wall -2 24 51
@@ -455,3 +470,10 @@ wall -8 8 51
 wall -2 8 solid
 wall -2 6 58
 wall -8 6 solid
+
+# room 60
+room 2.4 9 210 180 80
+wall 8 24 4
+wall 12 24 solid
+wall 12 12 1
+wall 8 12 solid

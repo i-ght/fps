@@ -16,6 +16,7 @@ struct Scene {
     const struct Fight *const fight;
     const float time; /* in ticks, for moving things */
     const float zoom; /* 1 = normal */
+    const float fov;  /* degrees, side to side, before zoom */
 };
 
 /* Draw everything the player sees, plus the corner map. */

@@ -1,4 +1,21 @@
 start 2 -48 90 0
+spawn -2 48 270 1
+spawn 30 -8 135 2
+spawn -30 8 315 3
+spawn 24 -40 90 4
+spawn -24 40 270 5
+teleport 34 -30 4 -38 10 3 0
+teleport -34 30 5 38 -10 2 180
+item rockets 0 0 11
+item overshield 0 0 10
+item sniper 34 0 2
+item sniper -34 0 3
+item lightning 28 -36 4
+item lightning -28 36 5
+item grenades 8 -48 0
+item grenades -8 48 1
+item health 38 6 2
+item health -38 -6 3
 
 # room 0
 room 1.2 8.9 200 110 70

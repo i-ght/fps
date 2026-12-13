@@ -44,6 +44,12 @@ static const char *const HELP[] = {
     "T           add/remove a target",
     "M           newest target in this room",
     "            walks to here",
+    "O           add item; again: next kind,",
+    "            then remove",
+    "L           item spawn time",
+    "U           add/remove a spawn",
+    "J           teleporter: way in, then",
+    "            way out (or remove)",
     "",
     "Wheel, + -  zoom",
     "Arrows, middle drag   move view",
@@ -289,6 +295,99 @@ static void turn_start(struct Editor *const e)
     commit(e, &changed, MAP_OK, "Turned player start");
 }
 
+/* Facing the middle of a room, to the nearest 45 degrees. */
+static int facing_middle(const struct Sector *const s, const struct Vec2 at)
+{
+    struct Vec2 sum = { 0, 0 };
+    for (int i = 0; i < s->wall_count; i++) {
+        sum.x += s->walls[i].start.x / (float)s->wall_count;
+        sum.y += s->walls[i].start.y / (float)s->wall_count;
+    }
+    const float angle = atan2f(sum.y - at.y, sum.x - at.x) * 4 / acosf(-1);
+    return ((int)roundf(angle) * 45 + 360) % 360;
+}
+
+static void toggle_spawn(struct Editor *const e)
+{
+    const struct Vec2 at = mouse_snapped(e);
+    struct Map changed = e->map;
+    for (int i = 0; i < changed.spawn_count; i++) {
+        const struct Spawn *const s = &changed.spawns[i];
+        if (s->sector != e->selected || s->at.x != at.x || s->at.y != at.y) continue;
+        remove_spawn(&changed, i);
+        commit(e, &changed, MAP_OK, "Removed spawn");
+        return;
+    }
+    const int degrees = facing_middle(&changed.sectors[e->selected], at);
+    commit(e, &changed, add_spawn(&changed, (struct Spawn){ at, degrees, e->selected }), "Added spawn");
+}
+
+static void place_teleporter(struct Editor *const e)
+{
+    const struct Vec2 at = mouse_snapped(e);
+    struct Map changed = e->map;
+    if (e->teleport == HAS_ENTRANCE) {
+        e->teleport = NO_ENTRANCE;
+        if (e->entrance_sector >= changed.sector_count) return;
+        commit(e, &changed, add_teleporter(&changed, (struct Teleporter){
+            e->entrance, at, e->entrance_sector, e->selected,
+            facing_middle(&changed.sectors[e->selected], at) }), "Added teleporter");
+        return;
+    }
+    for (int i = 0; i < changed.teleporter_count; i++) {
+        const struct Teleporter *const t = &changed.teleporters[i];
+        if (t->from_sector != e->selected || t->from.x != at.x || t->from.y != at.y) continue;
+        remove_teleporter(&changed, i);
+        commit(e, &changed, MAP_OK, "Removed teleporter");
+        return;
+    }
+    e->teleport = HAS_ENTRANCE;
+    e->entrance = at;
+    e->entrance_sector = e->selected;
+    say(e, "Way in placed. Select the other room and press J for the way out");
+}
+
+static void cycle_item_time(struct Editor *const e)
+{
+    static const int TIMES[] = { 0, 30, 60, 90, 120, 180 };
+    enum { TIME_COUNT = sizeof TIMES / sizeof TIMES[0] };
+    const struct Vec2 at = mouse_snapped(e);
+    struct Map changed = e->map;
+    for (int i = 0; i < changed.item_count; i++) {
+        struct Item *const item = &changed.items[i];
+        if (item->sector != e->selected || item->at.x != at.x || item->at.y != at.y) continue;
+        int next = 0;
+        for (int k = 0; k < TIME_COUNT; k++)
+            if (TIMES[k] == item->seconds) next = (k + 1) % TIME_COUNT;
+        item->seconds = TIMES[next];
+        char done[64] = "Spawns at the usual time for its kind";
+        if (item->seconds > 0) SDL_snprintf(done, sizeof done, "Spawns every %d seconds", item->seconds);
+        commit(e, &changed, MAP_OK, done);
+        return;
+    }
+    say(e, "Point at an item in the selected room");
+}
+
+/* Each press on the same place gives the next kind of item, then none. */
+static void cycle_item(struct Editor *const e)
+{
+    const struct Vec2 at = mouse_snapped(e);
+    struct Map changed = e->map;
+    for (int i = 0; i < changed.item_count; i++) {
+        struct Item *const item = &changed.items[i];
+        if (item->sector != e->selected || item->at.x != at.x || item->at.y != at.y) continue;
+        if (item->kind + 1 < ITEM_COUNT) {
+            item->kind++;
+            commit(e, &changed, MAP_OK, item_names[item->kind]);
+        } else {
+            remove_item(&changed, i);
+            commit(e, &changed, MAP_OK, "Removed item");
+        }
+        return;
+    }
+    commit(e, &changed, add_item(&changed, ITEM_SNIPER, e->selected, at), item_names[ITEM_SNIPER]);
+}
+
 static void toggle_target(struct Editor *const e)
 {
     const struct Vec2 at = mouse_snapped(e);
@@ -404,6 +503,10 @@ static void key_select(struct Editor *const e, const SDL_Keycode key, const SDL_
     case SDLK_P: move_start(e); break;
     case SDLK_R: turn_start(e); break;
     case SDLK_T: toggle_target(e); break;
+    case SDLK_O: cycle_item(e); break;
+    case SDLK_L: cycle_item_time(e); break;
+    case SDLK_U: toggle_spawn(e); break;
+    case SDLK_J: place_teleporter(e); break;
     case SDLK_M: walk_target(e); break;
     case SDLK_DELETE:   delete_selected(e); break;
     case SDLK_PAGEUP:   change_height(e, 1, mod); break;
@@ -542,6 +645,40 @@ static void draw_start(const struct Editor *const e, SDL_Renderer *const r)
     SDL_RenderLine(r, p.x, p.y, p.x + cosf(radians) * 18, p.y - sinf(radians) * 18);
 }
 
+static void draw_items(const struct Editor *const e, SDL_Renderer *const r)
+{
+    SDL_SetRenderDrawColor(r, 120, 255, 220, 255);
+    for (int i = 0; i < e->map.item_count; i++) {
+        const SDL_FPoint p = to_screen(e, e->map.items[i].at);
+        square(e, r, e->map.items[i].at, 7);
+        SDL_RenderDebugText(r, p.x + 7, p.y - 4, item_names[e->map.items[i].kind]);
+    }
+}
+
+static void draw_spawns(const struct Editor *const e, SDL_Renderer *const r)
+{
+    SDL_SetRenderDrawColor(r, 80, 160, 255, 255);
+    for (int i = 0; i < e->map.spawn_count; i++) {
+        const SDL_FPoint p = to_screen(e, e->map.spawns[i].at);
+        const float radians = (float)e->map.spawns[i].degrees * acosf(-1) / 180;
+        square(e, r, e->map.spawns[i].at, 7);
+        SDL_RenderLine(r, p.x, p.y, p.x + cosf(radians) * 14, p.y - sinf(radians) * 14);
+    }
+}
+
+static void draw_teleporters(const struct Editor *const e, SDL_Renderer *const r)
+{
+    SDL_SetRenderDrawColor(r, 200, 120, 255, 255);
+    for (int i = 0; i < e->map.teleporter_count; i++) {
+        square(e, r, e->map.teleporters[i].from, 11);
+        square(e, r, e->map.teleporters[i].to, 5);
+        line(e, r, e->map.teleporters[i].from, e->map.teleporters[i].to);
+    }
+    if (e->teleport == NO_ENTRANCE) return;
+    square(e, r, e->entrance, 11);
+    line(e, r, e->entrance, mouse_snapped(e));
+}
+
 static void draw_targets(const struct Editor *const e, SDL_Renderer *const r)
 {
     SDL_SetRenderDrawColor(r, 255, 90, 200, 255);
@@ -633,6 +770,9 @@ void editor_draw(const struct Editor *const e, SDL_Renderer *const r)
     for (int n = 0; n < e->map.sector_count; n++) outline_room(e, r, &e->map.sectors[n], 0.5f);
     draw_hovered(e, r);
     if (e->tool != TOOL_DRAW) draw_selected(e, r);
+    draw_teleporters(e, r);
+    draw_spawns(e, r);
+    draw_items(e, r);
     draw_targets(e, r);
     draw_start(e, r);
     if (e->tool == TOOL_DRAW) draw_new_room(e, r);
@@ -666,6 +806,7 @@ enum MapResult editor_init(struct Editor *const e, const char *const path)
 void editor_open(struct Editor *const e, const int sector, const struct Vec2 at)
 {
     e->tool = TOOL_SELECT;
+    e->teleport = NO_ENTRANCE;
     e->selected = sector;
     e->centre = at;
     say(e, "");

@@ -3,8 +3,8 @@
 #include "geometry.h"
 
 enum { MAX_WALLS = 16, MAX_SECTORS = 256 };
-enum { MAX_TARGETS = 32 };
-enum { MAX_COURSES = 4, MAX_COURSE_ROOMS = 32, COURSE_NAME_SIZE = 16 };
+enum { MAX_TARGETS = 32, MAX_ITEMS = 32, MAX_TELEPORTERS = 16, MAX_SPAWNS = 16 };
+enum { MAX_COURSES = 4, MAX_COURSE_ROOMS = 128, COURSE_NAME_SIZE = 16 };
 enum { SOLID = -1, NO_WALL = -1 };
 
 struct Colour { unsigned char r, g, b; };
@@ -41,7 +41,39 @@ struct Target {
     int sector;
 };
 
+/* Something to pick up. */
+enum ItemKind {
+    ITEM_SNIPER, ITEM_LIGHTNING, ITEM_ROCKETS, ITEM_GRENADES,
+    ITEM_HEALTH, ITEM_OVERSHIELD, ITEM_CAMO, ITEM_COUNT
+};
+extern const char *const item_names[ITEM_COUNT];
+
+struct Item {
+    enum ItemKind kind;
+    struct Vec2 at;
+    int sector;
+    int seconds; /* between spawns on this map; 0 = the usual for its kind */
+};
+
+/* Step on `from` and come out at `to`. One way. */
+struct Teleporter {
+    struct Vec2 from, to;
+    int from_sector, to_sector;
+    int degrees; /* the way you face coming out */
+};
+
+/* Somewhere else to come back to life, besides the player start. */
+struct Spawn {
+    struct Vec2 at;
+    int degrees, sector;
+};
+
 struct Map {
+    int teleporter_count, spawn_count;
+    struct Teleporter teleporters[MAX_TELEPORTERS];
+    struct Spawn spawns[MAX_SPAWNS];
+    int item_count;
+    struct Item items[MAX_ITEMS];
     int target_count;
     struct Target targets[MAX_TARGETS];
     int course_count;
@@ -58,7 +90,7 @@ enum MapResult {
     MAP_OK,
     MAP_TOO_MANY_ROOMS, MAP_TOO_MANY_CORNERS, MAP_TOO_FEW_CORNERS,
     MAP_NOT_CONVEX, MAP_TOO_LOW, MAP_TOO_FAR, MAP_BAD_PORTAL,
-    MAP_START_OUTSIDE, MAP_LAST_ROOM, MAP_NO_MATCH, MAP_NOT_ON_WALL, MAP_BAD_TARGET, MAP_TOO_MANY_TARGETS, MAP_BAD_COURSE, MAP_IN_COURSE,
+    MAP_START_OUTSIDE, MAP_LAST_ROOM, MAP_NO_MATCH, MAP_NOT_ON_WALL, MAP_BAD_TELEPORTER, MAP_TOO_MANY_TELEPORTERS, MAP_BAD_SPAWN, MAP_TOO_MANY_SPAWNS, MAP_BAD_ITEM, MAP_TOO_MANY_ITEMS, MAP_BAD_TARGET, MAP_TOO_MANY_TARGETS, MAP_BAD_COURSE, MAP_IN_COURSE,
     MAP_FILE_MISSING, MAP_FILE_BAD, MAP_NOT_SAVED,
     MAP_RESULT_COUNT
 };

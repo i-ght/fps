@@ -29,6 +29,10 @@ struct Editor {
     struct Vec2 points[MAX_WALLS]; /* of the room being drawn */
     int point_count;
 
+    enum { NO_ENTRANCE, HAS_ENTRANCE } teleport; /* first half of a teleporter placed? */
+    struct Vec2 entrance;
+    int entrance_sector;
+
     char status[160];
 };
 

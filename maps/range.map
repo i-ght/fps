@@ -1,4 +1,11 @@
 start 0 -26 90 0
+item sniper -12 -21 0
+item lightning -8 -21 0
+item rockets -4 -21 0
+item grenades 0 -21 0
+item health 4 -21 0
+item overshield 8 -21 0
+item camo 12 -21 0
 # near, middle and far, standing
 target -8 -10 0 -8 -10 0
 target 0 6 0 0 6 0

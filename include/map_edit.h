@@ -11,6 +11,15 @@ enum MapResult add_room(struct Map *const map, const struct Vec2 *const corners,
                         const struct Sector style);
 enum MapResult delete_room(struct Map *const map, const int s);
 
+enum MapResult add_item(struct Map *const map, const enum ItemKind kind, const int s,
+                        const struct Vec2 at);
+void remove_item(struct Map *const map, const int i);
+
+enum MapResult add_teleporter(struct Map *const map, const struct Teleporter teleporter);
+void remove_teleporter(struct Map *const map, const int i);
+enum MapResult add_spawn(struct Map *const map, const struct Spawn spawn);
+void remove_spawn(struct Map *const map, const int i);
+
 /* A standing target. */
 enum MapResult add_target(struct Map *const map, const int s, const struct Vec2 at);
 void remove_target(struct Map *const map, const int i);

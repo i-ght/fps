@@ -9,9 +9,16 @@ static const float MIN_WALL     = 0.05f;   /* metres */
 static const float MIN_HEIGHT   = 2.0f;
 static const float MAX_DISTANCE = 1000.0f; /* from 0,0; keeps the maths accurate */
 static const float START_MARGIN = 0.01f;
-static const float TARGET_MARGIN = 0.35f; /* so a target never reaches into the next room */
+static const float THING_MARGIN = 0.35f;   /* so things never reach into the next room */
+enum { MAX_ITEM_SECONDS = 3600 };
 static const float MAX_TARGET_SPEED = 20.0f;
 static const float TOLERANCE    = 0.0001f;
+
+const char *const item_names[ITEM_COUNT] = {
+    [ITEM_SNIPER] = "sniper", [ITEM_LIGHTNING] = "lightning", [ITEM_ROCKETS] = "rockets",
+    [ITEM_GRENADES] = "grenades", [ITEM_HEALTH] = "health", [ITEM_OVERSHIELD] = "overshield",
+    [ITEM_CAMO] = "camo",
+};
 
 const char *const map_result_text[MAP_RESULT_COUNT] = {
     [MAP_OK]               = "OK",
@@ -26,6 +33,12 @@ const char *const map_result_text[MAP_RESULT_COUNT] = {
     [MAP_LAST_ROOM]        = "A map needs at least one room",
     [MAP_NO_MATCH]         = "No free wall with the same two corners to connect to",
     [MAP_NOT_ON_WALL]      = "No grid point on the wall there",
+    [MAP_BAD_TELEPORTER]   = "Teleporters must stay inside their rooms, off the walls",
+    [MAP_TOO_MANY_TELEPORTERS] = "Too many teleporters",
+    [MAP_BAD_SPAWN]        = "Spawns must stay inside their room, off the walls",
+    [MAP_TOO_MANY_SPAWNS]  = "Too many spawns",
+    [MAP_BAD_ITEM]         = "Items must stay inside their room, off the walls",
+    [MAP_TOO_MANY_ITEMS]   = "Too many items",
     [MAP_BAD_TARGET]       = "Targets must stay inside their room, off the walls",
     [MAP_TOO_MANY_TARGETS] = "Too many targets",
     [MAP_BAD_COURSE]       = "A timed course lists a room that doesn't exist",
@@ -79,6 +92,42 @@ static enum MapResult check_shape(const struct Sector *const s)
     return widest >= MIN_WALL ? MAP_OK : MAP_NOT_CONVEX;
 }
 
+enum Room { NO_ROOM_HERE, ROOM_HERE };
+
+/* Is there room for a body-sized thing at this place? */
+static enum Room check_place(const struct Map *const map, const struct Vec2 at, const int sector)
+{
+    if (sector < 0 || sector >= map->sector_count) return NO_ROOM_HERE;
+    const struct Sector *const s = &map->sectors[sector];
+    for (int i = 0; i < s->wall_count; i++)
+        if (!(inside_distance(s->walls[i].start, wall_end(s, i), at) >= THING_MARGIN))
+            return NO_ROOM_HERE;
+    return ROOM_HERE;
+}
+
+static enum MapResult check_things(const struct Map *const map)
+{
+    for (int i = 0; i < map->teleporter_count; i++) {
+        const struct Teleporter *const t = &map->teleporters[i];
+        if (check_place(map, t->from, t->from_sector) == NO_ROOM_HERE ||
+            check_place(map, t->to, t->to_sector) == NO_ROOM_HERE) return MAP_BAD_TELEPORTER;
+    }
+    for (int i = 0; i < map->spawn_count; i++)
+        if (check_place(map, map->spawns[i].at, map->spawns[i].sector) == NO_ROOM_HERE)
+            return MAP_BAD_SPAWN;
+    for (int i = 0; i < map->item_count; i++)
+        if (check_place(map, map->items[i].at, map->items[i].sector) == NO_ROOM_HERE ||
+            map->items[i].seconds < 0 || map->items[i].seconds > MAX_ITEM_SECONDS)
+            return MAP_BAD_ITEM;
+    for (int i = 0; i < map->target_count; i++) {
+        const struct Target *const t = &map->targets[i];
+        if (!(t->speed >= 0 && t->speed <= MAX_TARGET_SPEED) ||
+            check_place(map, t->a, t->sector) == NO_ROOM_HERE ||
+            check_place(map, t->b, t->sector) == NO_ROOM_HERE) return MAP_BAD_TARGET;
+    }
+    return MAP_OK;
+}
+
 enum MapResult map_check(const struct Map *const map)
 {
     if (map->sector_count < 1) return MAP_LAST_ROOM;
@@ -98,17 +147,8 @@ enum MapResult map_check(const struct Map *const map)
         }
     }
 
-    for (int i = 0; i < map->target_count; i++) {
-        const struct Target *const t = &map->targets[i];
-        if (t->sector < 0 || t->sector >= map->sector_count) return MAP_BAD_TARGET;
-        if (!(t->speed >= 0 && t->speed <= MAX_TARGET_SPEED)) return MAP_BAD_TARGET;
-        const struct Sector *const s = &map->sectors[t->sector];
-        for (int n = 0; n < s->wall_count; n++) {
-            const struct Vec2 a = s->walls[n].start, b = wall_end(s, n);
-            if (!(inside_distance(a, b, t->a) >= TARGET_MARGIN &&
-                  inside_distance(a, b, t->b) >= TARGET_MARGIN)) return MAP_BAD_TARGET;
-        }
-    }
+    const enum MapResult things = check_things(map);
+    if (things != MAP_OK) return things;
     for (int i = 0; i < map->course_count; i++) {
         const struct Course *const course = &map->courses[i];
         if (course->room_count < 1) return MAP_BAD_COURSE;
@@ -140,6 +180,9 @@ void map_new(struct Map *const map)
 /* Map files are text, one thing per line:
      start <x> <y> <degrees> <room>
      guide                    (optional: show the strafe jumping trainer)
+     item <what> <x> <y> <room> [seconds between spawns]   (see item_names)
+     spawn <x> <y> <degrees> <room>
+     teleport <x> <y> <room> <to x> <to y> <to room> <degrees>
      target <x> <y> <room> <x2> <y2> <speed>   (optional: walks between two places)
      course <name> <room> <room> ...   (optional: a timed run, see struct Course)
      room <floor> <ceiling> <red> <green> <blue>
@@ -172,6 +215,32 @@ static enum MapResult read_line(struct Map *const map, const char *const text)
     if (strcmp(word, "guide") == 0) {
         map->guide = GUIDE_ON;
         return sscanf(text, "%*s %1s", extra) == 1 ? MAP_FILE_BAD : MAP_OK;
+    }
+    if (strcmp(word, "spawn") == 0) {
+        if (map->spawn_count == MAX_SPAWNS) return MAP_TOO_MANY_SPAWNS;
+        struct Spawn *const spawn = &map->spawns[map->spawn_count++];
+        return sscanf(text, "%*s %f %f %d %d %1s", &spawn->at.x, &spawn->at.y, &spawn->degrees,
+                      &spawn->sector, extra) == 4 ? MAP_OK : MAP_FILE_BAD;
+    }
+    if (strcmp(word, "teleport") == 0) {
+        if (map->teleporter_count == MAX_TELEPORTERS) return MAP_TOO_MANY_TELEPORTERS;
+        struct Teleporter *const t = &map->teleporters[map->teleporter_count++];
+        return sscanf(text, "%*s %f %f %d %f %f %d %d %1s", &t->from.x, &t->from.y,
+                      &t->from_sector, &t->to.x, &t->to.y, &t->to_sector, &t->degrees,
+                      extra) == 7 ? MAP_OK : MAP_FILE_BAD;
+    }
+    if (strcmp(word, "item") == 0) {
+        if (map->item_count == MAX_ITEMS) return MAP_TOO_MANY_ITEMS;
+        struct Item *const item = &map->items[map->item_count++];
+        const int read = sscanf(text, "%*s %15s %f %f %d %d %1s", target, &item->at.x,
+                                &item->at.y, &item->sector, &item->seconds, extra);
+        if (read != 4 && read != 5) return MAP_FILE_BAD;
+        for (int i = 0; i < ITEM_COUNT; i++) {
+            if (strcmp(target, item_names[i]) != 0) continue;
+            item->kind = (enum ItemKind)i;
+            return MAP_OK;
+        }
+        return MAP_FILE_BAD;
     }
     if (strcmp(word, "target") == 0) {
         if (map->target_count == MAX_TARGETS) return MAP_TOO_MANY_TARGETS;
@@ -212,7 +281,7 @@ enum MapResult map_load(struct Map *const map, const char *const path, int *cons
     FILE *const f = fopen(path, "r");
     if (!f) return errno == ENOENT ? MAP_FILE_MISSING : MAP_FILE_BAD;
 
-    char text[256];
+    char text[1024];
     enum MapResult result = MAP_OK;
     while (result == MAP_OK && fgets(text, sizeof text, f)) {
         ++*line;
@@ -238,6 +307,23 @@ enum MapResult map_save(const struct Map *const map, const char *const path)
     fprintf(f, "start %.7g %.7g %d %d\n", map->start.x, map->start.y,
             map->start_degrees, map->start_sector);
     if (map->guide == GUIDE_ON) fprintf(f, "guide\n");
+    for (int i = 0; i < map->spawn_count; i++) {
+        const struct Spawn *const spawn = &map->spawns[i];
+        fprintf(f, "spawn %.7g %.7g %d %d\n", spawn->at.x, spawn->at.y, spawn->degrees,
+                spawn->sector);
+    }
+    for (int i = 0; i < map->teleporter_count; i++) {
+        const struct Teleporter *const t = &map->teleporters[i];
+        fprintf(f, "teleport %.7g %.7g %d %.7g %.7g %d %d\n", t->from.x, t->from.y,
+                t->from_sector, t->to.x, t->to.y, t->to_sector, t->degrees);
+    }
+    for (int i = 0; i < map->item_count; i++) {
+        const struct Item *const item = &map->items[i];
+        fprintf(f, "item %s %.7g %.7g %d", item_names[item->kind], item->at.x, item->at.y,
+                item->sector);
+        if (item->seconds > 0) fprintf(f, " %d", item->seconds);
+        fprintf(f, "\n");
+    }
     for (int i = 0; i < map->target_count; i++) {
         const struct Target *const t = &map->targets[i];
         fprintf(f, "target %.7g %.7g %d %.7g %.7g %.7g\n", t->a.x, t->a.y, t->sector,

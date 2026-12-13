@@ -2,6 +2,7 @@
 
 #include <math.h>
 
+enum { DOUBLE_JUMP_TICKS = TICK_RATE / 2 };
 enum { COLLIDE_PASSES = 3, TOUCH_REACH = 3, MAX_ROOMS_PER_TICK = 8 };
 enum Fit { BLOCKED, FITS };
 
@@ -16,6 +17,7 @@ static const float FRICTION      = 6.0f;  /* higher = stop sooner */
 static const float STOP_SPEED    = 3.0f;  /* below this, friction stops fading */
 static const float GRAVITY       = 25.0f;
 static const float JUMP_SPEED    = 8.4f;  /* jump height = this squared / 2 / GRAVITY */
+/* static const float DOUBLE_JUMP   = 2.5f;  extra JUMP_SPEED for a quick second jump off a ledge or stairs */
 static const float STEP_HEIGHT   = 0.45f; /* walk up this without jumping */
 static const float EYE_CATCH_UP  = 14.0f; /* higher = stairs feel sharper */
 
@@ -53,6 +55,18 @@ static enum Fit fits(const struct Player *const p, const struct Space space,
     return both.ceiling - fmaxf(p->z, both.floor) >= PLAYER_HEIGHT - SKIN ? FITS : BLOCKED;
 }
 
+/* Skimming: will the jump carry the player up over this ledge? Then bumping into
+   its face on the way costs no speed. */
+static enum Fit will_clear(const struct Player *const p, const struct Space space,
+                           const struct Sector *const ledge)
+{
+    if (p->ground == ON_GROUND || p->climb <= 0) return BLOCKED;
+    const float top = p->z + p->climb * p->climb / (2 * GRAVITY);
+    if (ledge->floor - top > STEP_HEIGHT) return BLOCKED;
+    const struct Space both = narrow(space, ledge);
+    return both.ceiling - both.floor >= PLAYER_HEIGHT ? FITS : BLOCKED;
+}
+
 static struct Vec2 nearest_point(const struct Vec2 a, const struct Vec2 b, const struct Vec2 p)
 {
     const float t = fminf(fmaxf(along(a, b, p), 0), 1);
@@ -80,6 +94,7 @@ static void collide(struct Player *const p, const struct Map *const map, const i
             const float nx = dx / dist, ny = dy / dist;
             p->pos.x = near.x + nx * PLAYER_RADIUS;
             p->pos.y = near.y + ny * PLAYER_RADIUS;
+            if (other != SOLID && will_clear(p, space, &map->sectors[other]) == FITS) continue;
             const float into = fminf(p->velocity.x * nx + p->velocity.y * ny, 0);
             p->velocity.x -= nx * into;
             p->velocity.y -= ny * into;
@@ -277,6 +292,19 @@ void turn_player(struct Player *const p, const float turn, const float look)
     p->pitch = fminf(fmaxf(p->pitch + look, -MAX_PITCH), MAX_PITCH);
 }
 
+void push_player(struct Player *const p, const struct Vec2 push, const float up)
+{
+    p->velocity.x += push.x;
+    p->velocity.y += push.y;
+    const float speed = hypotf(p->velocity.x, p->velocity.y);
+    if (speed > MAX_SPEED) {
+        p->velocity.x *= MAX_SPEED / speed;
+        p->velocity.y *= MAX_SPEED / speed;
+    }
+    p->climb = fminf(p->climb + up, MAX_FALL);
+    if (p->climb > 0) p->ground = IN_AIR;
+}
+
 float eye_height(const struct Map *const map, const struct Player *const p)
 {
     const struct Sector *const here = &map->sectors[p->sector];
@@ -284,16 +312,36 @@ float eye_height(const struct Map *const map, const struct Player *const p)
                  here->floor + EYE_MARGIN);
 }
 
+struct Player player_at(const struct Map *const map, const struct Vec2 at, const int degrees,
+                        const int sector)
+{
+    return (struct Player){
+        .pos = at,
+        .z = map->sectors[sector].floor,
+        .angle = (float)degrees * acosf(-1) / 180,
+        .ground = ON_GROUND,
+        .sector = sector,
+    };
+}
+
 struct Player spawn(const struct Map *const map)
 {
-    const float degree = acosf(-1) / 180;
-    return (struct Player){
-        .pos = map->start,
-        .z = map->sectors[map->start_sector].floor,
-        .angle = (float)map->start_degrees * degree,
-        .ground = ON_GROUND,
-        .sector = map->start_sector,
-    };
+    return player_at(map, map->start, map->start_degrees, map->start_sector);
+}
+
+/* A second jump soon after the first, from higher ground, goes higher. Then the
+   next one is normal again. */
+static void jump(struct Player *const p)
+{
+    p->climb = JUMP_SPEED;
+    if (p->double_jump > 0 && p->z - p->jumped_from > STEP_HEIGHT) {
+        /* p->climb += DOUBLE_JUMP;
+        p->double_jump = 0; */
+    } else {
+        p->double_jump = DOUBLE_JUMP_TICKS;
+    }
+    p->jumped_from = p->z;
+    p->ground = IN_AIR;
 }
 
 void tick(struct Player *const p, const struct Map *const map, const struct Input in)
@@ -302,8 +350,9 @@ void tick(struct Player *const p, const struct Map *const map, const struct Inpu
 
     /* Jump before friction: jumping the moment you land keeps all your speed. */
     if (p->ground == ON_GROUND && in.jump == HELD) {
-        p->climb = JUMP_SPEED;
-        p->ground = IN_AIR;
+        jump(p);
+    } else if (p->double_jump > 0) {
+        p->double_jump--;
     }
     if (p->ground == ON_GROUND) slow_down(p);
     speed_up(p, in, p->ground == ON_GROUND ? GROUND_ACCEL : AIR_ACCEL);

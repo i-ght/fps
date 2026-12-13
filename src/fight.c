@@ -55,6 +55,12 @@ const int item_seconds[ITEM_COUNT] = {
     [ITEM_LIGHTNING] = 30, [ITEM_GRENADES] = 30, [ITEM_HEALTH] = 30,
 };
 
+/* How hard blasts throw each kind of item. Weapons go flying. */
+static const float item_throw[ITEM_COUNT] = {
+    [ITEM_SNIPER] = 2.5f, [ITEM_LIGHTNING] = 2.5f, [ITEM_ROCKETS] = 2.5f,
+    [ITEM_GRENADES] = 1, [ITEM_HEALTH] = 1, [ITEM_OVERSHIELD] = 1, [ITEM_CAMO] = 1,
+};
+
 int item_period(const struct Item *const item)
 {
     return (item->seconds > 0 ? item->seconds : item_seconds[item->kind]) * TICK_RATE;
@@ -312,9 +318,10 @@ static void throw_items(struct Fight *const f, const struct Map *const map,
         if (far >= spec->outer || sight(map, b->pos, b->z, b->sector, p->pos, p->z + ITEM_MIDDLE,
                                         p->sector) == HIDDEN_FROM) continue;
         const float strength = fminf((spec->outer - far) / (spec->outer - spec->inner), 1);
-        p->velocity.x += dx / far * spec->push * strength;
-        p->velocity.y += dy / far * spec->push * strength;
-        p->climb += dz / far * spec->push * strength + ITEM_HOP * strength;
+        const float thrown = strength * item_throw[map->items[i].kind];
+        p->velocity.x += dx / far * spec->push * thrown;
+        p->velocity.y += dy / far * spec->push * thrown;
+        p->climb += (dz / far * spec->push + ITEM_HOP) * thrown;
         p->landed = IN_AIR;
     }
 }

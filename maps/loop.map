@@ -1,0 +1,79 @@
+start 0 -2 90 0
+
+# room 0
+room 0 3 210 200 180
+wall -4 4 solid
+wall -1 4 1
+wall 1 4 solid
+wall 4 4 solid
+wall 4 -4 solid
+wall -4 -4 solid
+
+# room 1
+room 0.3 2.6 200 110 70
+wall -3 4 solid
+wall -3 10 solid
+wall -1 12 4
+wall 1 12 solid
+wall 3 10 solid
+wall 3 4 solid
+wall 1 4 0
+wall -1 4 solid
+
+# room 2
+room 0.3 3 110 170 120
+wall -6 24 solid
+wall 6 24 3
+wall 2 20 solid
+wall -2 20 9
+
+# room 3
+room 0.3 3 110 170 120
+wall 6 24 solid
+wall 6 12 4
+wall 2 16 solid
+wall 2 20 2
+
+# room 4
+room 0.3 3 110 170 120
+wall 6 12 solid
+wall 1 12 1
+wall -1 12 solid
+wall -6 12 5
+wall -2 16 solid
+wall 2 16 3
+
+# room 5
+room 0.3 3 110 170 120
+wall -6 12 solid
+wall -6 24 6
+wall -2 20 solid
+wall -2 16 4
+
+# room 6
+room 0.3 3 160 110 190
+wall -6 24 solid
+wall 6 24 7
+wall 2 20 solid
+wall -2 20 5
+
+# room 7
+room 0.3 3 160 110 190
+wall 6 24 solid
+wall 6 12 8
+wall 2 16 solid
+wall 2 20 6
+
+# room 8
+room 0.3 3 160 110 190
+wall 6 12 solid
+wall -6 12 9
+wall -2 16 solid
+wall 2 16 7
+
+# room 9
+room 0.3 3 160 110 190
+wall -6 12 solid
+wall -6 24 2
+wall -2 20 solid
+wall -2 16 8

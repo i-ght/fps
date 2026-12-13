@@ -21,8 +21,6 @@ static const float JUMP_SPEED    = 8.4f;  /* jump height = this squared / 2 / GR
 static const float STEP_HEIGHT   = 0.45f; /* walk up this without jumping */
 static const float EYE_CATCH_UP  = 14.0f; /* higher = stairs feel sharper */
 
-static const float PLAYER_RADIUS = 0.3f;
-static const float PLAYER_HEIGHT = 1.8f;
 
 static const float MAX_MOVE      = 0.1f;  /* longer moves are checked in several steps */
 static const float MAX_FALL      = 40.0f;

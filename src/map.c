@@ -6,10 +6,10 @@
 #include <string.h>
 
 static const float MIN_WALL     = 0.05f;   /* metres */
-static const float MIN_HEIGHT   = 2.0f;
+static const float MIN_HEIGHT   = 2.4f;
 static const float MAX_DISTANCE = 1000.0f; /* from 0,0; keeps the maths accurate */
 static const float START_MARGIN = 0.01f;
-static const float THING_MARGIN = 0.35f;   /* so things never reach into the next room */
+static const float THING_MARGIN = 0.5f;    /* so things never reach into the next room */
 enum { MAX_ITEM_SECONDS = 3600 };
 static const float MAX_TARGET_SPEED = 20.0f;
 static const float TOLERANCE    = 0.0001f;
@@ -26,7 +26,7 @@ const char *const map_result_text[MAP_RESULT_COUNT] = {
     [MAP_TOO_MANY_CORNERS] = "Too many corners in one room",
     [MAP_TOO_FEW_CORNERS]  = "A room needs at least 3 corners",
     [MAP_NOT_CONVEX]       = "Rooms can't have dents: split it into two rooms",
-    [MAP_TOO_LOW]          = "A room must be at least 2 m high",
+    [MAP_TOO_LOW]          = "A room must be at least 2.4 m high",
     [MAP_TOO_FAR]          = "Too far from the centre of the map",
     [MAP_BAD_PORTAL]       = "A portal has no matching wall on the other side",
     [MAP_START_OUTSIDE]    = "The player start must stay inside its room",

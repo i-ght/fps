@@ -287,6 +287,9 @@ static void draw_teleporter(const struct Camera *const c, const struct Shape *co
     draw_post(c, window, room, at, 0.6f, floor + 0.04f, floor + height, TELEPORT_COLOUR, pulse);
 }
 
+/* Grenades lie about one by one, so they are small. */
+static float item_size(const enum ItemKind kind) { return kind == ITEM_GRENADES ? 0.45f : 1; }
+
 static void draw_thing(const struct Camera *const c, const struct Shape *const window,
                        const struct Thing *const thing)
 {
@@ -304,7 +307,8 @@ static void draw_thing(const struct Camera *const c, const struct Shape *const w
         draw_teleporter(c, window, thing->sector, c->map->teleporters[i].to, floor, 0);
         break;
     case THING_STAND: /* marks where an item belongs, even when it's gone */
-        draw_post(c, window, thing->sector, c->map->items[i].at, ITEM_RADIUS * 1.5f, floor,
+        draw_post(c, window, thing->sector, c->map->items[i].at,
+                  ITEM_RADIUS * 1.5f * item_size(c->map->items[i].kind), floor,
                   floor + 0.05f, ITEM_COLOURS[c->map->items[i].kind], 0.6f);
         break;
     case THING_ITEM: {
@@ -314,7 +318,8 @@ static void draw_thing(const struct Camera *const c, const struct Shape *const w
                                  p->was.y + (p->pos.y - p->was.y) * t };
         const float low = p->z_was + (p->z - p->z_was) * t + 0.43f
                         + 0.06f * sinf(c->time / TICK_RATE * 3);
-        draw_post(c, window, thing->sector, at, ITEM_RADIUS, low, low + 0.5f,
+        const float size = item_size(c->map->items[i].kind);
+        draw_post(c, window, thing->sector, at, ITEM_RADIUS * size, low, low + 0.5f * size,
                   ITEM_COLOURS[c->map->items[i].kind], 1);
         break;
     }

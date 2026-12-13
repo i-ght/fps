@@ -3,8 +3,8 @@
 #include <math.h>
 
 const struct PartShape part_shapes[PART_COUNT] = {
-    [BODY] = { 0.3f, 0.0f, 1.45f }, /* as wide as a player is kept off walls */
-    [HEAD] = { 0.17f, 1.45f, 1.8f },
+    [BODY] = { PLAYER_RADIUS, 0, NECK_HEIGHT },
+    [HEAD] = { HEAD_RADIUS, NECK_HEIGHT, PLAYER_HEIGHT },
 };
 
 static const float DT = 1.0f / TICK_RATE;
@@ -44,7 +44,6 @@ static const float AT_REST         = 0.05f; /* m/s */
 static const float PICKUP_RANGE    = 1.0f;
 static const float TELEPORT_RANGE  = 0.8f;
 static const float CAMO_HIDDEN = 0.05f, CAMO_SEEN = 0.5f;
-static const float PLAYER_WIDTH = 0.3f, PLAYER_TALL = 1.8f;
 static const float OFF_SURFACE = 0.02f;
 
 /* Everything comes back on the match clock, whenever it was taken: rockets at
@@ -293,12 +292,12 @@ static float blast_strength(const struct Map *const map, const struct Blast *con
                             const struct BlastSpec *const spec, const struct Vec2 at,
                             const float feet, const int sector)
 {
-    const float nearest = fminf(fmaxf(b->z, feet), feet + PLAYER_TALL);
-    const float flat = fmaxf(hypotf(at.x - b->pos.x, at.y - b->pos.y) - PLAYER_WIDTH, 0);
+    const float nearest = fminf(fmaxf(b->z, feet), feet + PLAYER_HEIGHT);
+    const float flat = fmaxf(hypotf(at.x - b->pos.x, at.y - b->pos.y) - PLAYER_RADIUS, 0);
     const float distance = hypotf(flat, nearest - b->z);
     if (distance >= spec->outer) return 0;
 
-    const float heights[] = { 0.1f, 0.9f, 1.7f };
+    const float heights[] = { 0.1f, PLAYER_HEIGHT / 2, PLAYER_HEIGHT - 0.1f };
     for (int i = 0; i < 3; i++)
         if (sight(map, b->pos, b->z, b->sector, at, feet + heights[i], sector) == IN_SIGHT)
             return fminf((spec->outer - distance) / (spec->outer - spec->inner), 1);
@@ -342,7 +341,7 @@ static void explode(struct Fight *const f, const struct Map *const map,
         if (strength <= 0) continue;
         if (body < FIRST_TARGET) {
             const float dx = at.at.x - b.pos.x, dy = at.at.y - b.pos.y;
-            const float dz = at.feet + PLAYER_TALL / 2 - b.z;
+            const float dz = at.feet + PLAYER_HEIGHT / 2 - b.z;
             const float far = fmaxf(sqrtf(dx * dx + dy * dy + dz * dz), 0.01f);
             const float push = spec->push * strength / far;
             push_player(&f->fighters[body].player, (struct Vec2){ dx * push, dy * push }, dz * push);
@@ -708,7 +707,7 @@ static enum Taken take_item(struct Fight *const f, const int who, const enum Ite
     case ITEM_ROCKETS:   return take_gun(f, who, ROCKETS);
     case ITEM_GRENADES:
         if (me->grenades >= MOST_GRENADES) return LEFT_THERE;
-        me->grenades = me->grenades + 2 < MOST_GRENADES ? me->grenades + 2 : MOST_GRENADES;
+        me->grenades++; /* one each, so you leave what you can't carry */
         return TAKEN;
     case ITEM_HEALTH:
         if (v->health >= FULL_HEALTH) return LEFT_THERE;
@@ -734,8 +733,8 @@ static void touch_items(struct Fight *const f, const struct Map *const map, cons
         const struct Projectile *const at = &f->loose[i];
         if (f->items[i] > 0) continue;
         if (hypotf(at->pos.x - p->pos.x, at->pos.y - p->pos.y) > PICKUP_RANGE) continue;
-        if (p->z - at->z > PICKUP_RANGE || at->z - p->z > PLAYER_TALL) continue;
-        if (sight(map, p->pos, p->z + PLAYER_TALL / 2, p->sector, at->pos, at->z + ITEM_MIDDLE,
+        if (p->z - at->z > PICKUP_RANGE || at->z - p->z > PLAYER_HEIGHT) continue;
+        if (sight(map, p->pos, p->z + PLAYER_HEIGHT / 2, p->sector, at->pos, at->z + ITEM_MIDDLE,
                   at->sector) == HIDDEN_FROM) continue;
         if (take_item(f, who, item->kind) == LEFT_THERE) continue;
         f->items[i] = item_wait(f, item);

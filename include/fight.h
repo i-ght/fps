@@ -12,7 +12,7 @@ enum { BODY_SIDES = 8, MAX_PROJECTILES = 16, MAX_BLASTS = 8, MAX_EVENTS = 32 };
 enum { MAX_FIGHTERS = 2, ME = 0, BOT = 1, MAX_TOUCHING = 8 };
 enum { NO_BODY = -1, FIRST_TARGET = MAX_FIGHTERS, MAX_BODIES = MAX_FIGHTERS + MAX_TARGETS };
 enum { RESPAWN_TICKS = 2 * TICK_RATE, SCORE_TO_WIN = 15, NOBODY = -1 };
-enum { START_GRENADES = 2, MOST_GRENADES = 4 };
+enum { START_GRENADES = 4, MOST_GRENADES = 4 };
 
 /* Bodies are drawn and hit as exactly the same shape: upright, eight-sided. */
 struct PartShape { float radius, low, high; };

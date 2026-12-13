@@ -7,7 +7,13 @@
 
 enum { TICK_RATE = 128 }; /* per second */
 
-static const float EYE_HEIGHT = 1.6f;
+/* The size of a player, in metres: for moving, for being seen and for being hit. */
+static const float PLAYER_RADIUS = 0.45f;
+static const float PLAYER_HEIGHT = 2.2f;
+static const float NECK_HEIGHT   = 1.75f; /* the head starts here */
+static const float HEAD_RADIUS   = 0.26f;
+static const float EYE_HEIGHT    = 1.95f;
+
 static const float MAX_PITCH  = 1.55f; /* radians, almost straight up or down */
 
 enum Ground { IN_AIR, ON_GROUND };

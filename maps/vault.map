@@ -12,8 +12,14 @@ item sniper 34 0 2
 item sniper -34 0 3
 item lightning 28 -36 4
 item lightning -28 36 5
-item grenades 8 -48 0
-item grenades -8 48 1
+item grenades 7.5 -48.5 0
+item grenades 8.5 -48.5 0
+item grenades 7.5 -47.5 0
+item grenades 8.5 -47.5 0
+item grenades -8.5 47.5 1
+item grenades -7.5 47.5 1
+item grenades -8.5 48.5 1
+item grenades -7.5 48.5 1
 item health 38 6 2
 item health -38 -6 3
 

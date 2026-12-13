@@ -72,8 +72,8 @@ static enum Sight can_see(const struct Fight *const f, const struct Map *const m
     if (other->camo > 0 && other->seen == 0 && far > CAMO_RANGE) return HIDDEN_FROM;
 
     const float eye = eye_height(map, p);
-    if (sight(map, p->pos, eye, p->sector, e->pos, e->z + 1.6f, e->sector) == IN_SIGHT) return IN_SIGHT;
-    return sight(map, p->pos, eye, p->sector, e->pos, e->z + 0.9f, e->sector);
+    if (sight(map, p->pos, eye, p->sector, e->pos, e->z + EYE_HEIGHT, e->sector) == IN_SIGHT) return IN_SIGHT;
+    return sight(map, p->pos, eye, p->sector, e->pos, e->z + PLAYER_HEIGHT / 2, e->sector);
 }
 
 static void look_around(struct Bot *const bot, const struct Fight *const f,
@@ -305,7 +305,7 @@ static void shoot(struct Bot *const bot, const struct Fight *const f, const stru
     if (gun != me->held && me->wait == 0) in->pick_gun = (int)gun + 1;
 
     const int head = me->held == SNIPER || (me->held == PISTOL && other->body.vitals.shield == 0);
-    const float height = me->held == ROCKETS ? 0.1f : head ? 1.62f : 1.0f;
+    const float height = me->held == ROCKETS ? 0.1f : head ? (NECK_HEIGHT + PLAYER_HEIGHT) / 2 : PLAYER_HEIGHT * 0.55f;
     const float angle = atan2f(y, x), pitch = atan2f(seen.z + height - eye_height(map, p), far);
 
     if (f->ticks % DRIFT_TICKS == 0) {

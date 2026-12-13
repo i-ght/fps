@@ -10,7 +10,10 @@ item sniper 4 30 4
 item lightning -28 8 2
 item overshield 10 13.5 60
 item camo 10 -30 0
-item grenades -28 -10 2
+item grenades -28.5 -10.5 2
+item grenades -27.5 -10.5 2
+item grenades -28.5 -9.5 2
+item grenades -27.5 -9.5 2
 item health -6 28 4
 item health 24 8 3
 

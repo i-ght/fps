@@ -3,7 +3,7 @@
 #include "geometry.h"
 
 enum { MAX_WALLS = 16, MAX_SECTORS = 256 };
-enum { MAX_TARGETS = 32, MAX_ITEMS = 32, MAX_TELEPORTERS = 16, MAX_SPAWNS = 16 };
+enum { MAX_TARGETS = 32, MAX_ITEMS = 64, MAX_TELEPORTERS = 16, MAX_SPAWNS = 16 };
 enum { MAX_COURSES = 4, MAX_COURSE_ROOMS = 128, COURSE_NAME_SIZE = 16 };
 enum { SOLID = -1, NO_WALL = -1 };
 

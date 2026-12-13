@@ -26,7 +26,7 @@ const struct Weapon weapons[WEAPON_COUNT] = {
     [ROCKETS] = { /* a direct hit always kills; near misses are in rocket_blast */
         .name = "ROCKETS", .magazine = 2, .spare = 2, .most_spare = 4,
         .fire_ticks = TICK_RATE * 9 / 10, .reload_ticks = TICK_RATE * 2,
-        .damage = 0, .range = 2000, .head = HEAD_NORMAL, .zoom = 1,
+        .damage = 0, .range = 2000, .head = HEAD_NORMAL, .zoom = 2,
     },
 };
 

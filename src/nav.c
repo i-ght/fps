@@ -2,11 +2,13 @@
 
 #include <math.h>
 
-static const float BODY_WIDTH  = 0.7f, BODY_HEIGHT = 1.8f;
+#include "game.h"
+
+static const float ELBOW_ROOM  = 0.1f;
 static const float STEP_UP     = 0.45f; /* walked up without jumping */
 static const float JUMP_UP     = 1.2f;  /* comfortably jumped */
 static const float JUMP_COST   = 4;     /* metres it is worth walking to avoid a jump */
-static const float DOOR_MARGIN = 0.5f;  /* keep off the sides */
+static const float DOOR_MARGIN = 0.65f; /* keep off the sides */
 static const float THROUGH     = 0.4f;  /* aim this far past the doorway */
 static const float NO_WAY      = -1;
 
@@ -29,8 +31,8 @@ static enum Passable passable(const struct Map *const map, const int sector, con
     if (other == SOLID) return IMPASSABLE;
     const struct Sector *const n = &map->sectors[other];
     const struct Vec2 a = s->walls[wall].start, b = wall_end(s, wall);
-    if (hypotf(b.x - a.x, b.y - a.y) < BODY_WIDTH || n->floor - s->floor > JUMP_UP) return IMPASSABLE;
-    return fminf(s->ceiling, n->ceiling) - fmaxf(s->floor, n->floor) >= BODY_HEIGHT ? PASSABLE
+    if (hypotf(b.x - a.x, b.y - a.y) < 2 * PLAYER_RADIUS + ELBOW_ROOM || n->floor - s->floor > JUMP_UP) return IMPASSABLE;
+    return fminf(s->ceiling, n->ceiling) - fmaxf(s->floor, n->floor) >= PLAYER_HEIGHT ? PASSABLE
                                                                                   : IMPASSABLE;
 }
 

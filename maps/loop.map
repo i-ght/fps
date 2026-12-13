@@ -7,7 +7,10 @@ item rockets -8 36 9
 item overshield 8 36 7
 item lightning 8 36 3
 item health -8 36 5
-item grenades 4 -4 0
+item grenades 3.5 -4.5 0
+item grenades 4.5 -4.5 0
+item grenades 3.5 -3.5 0
+item grenades 4.5 -3.5 0
 item sniper 0 44 2
 teleport -6 -6 0 2 44 6 270
 teleport 4 44 2 4 4 0 225

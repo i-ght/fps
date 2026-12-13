@@ -16,8 +16,14 @@ item lightning -32 -14 3
 item camo -8 21.5 2 120
 item health 34 12 1
 item health -4 -42 4
-item grenades 16 -16 0
-item grenades -32 -38 25
+item grenades 15.5 -16.5 0
+item grenades 16.5 -16.5 0
+item grenades 15.5 -15.5 0
+item grenades 16.5 -15.5 0
+item grenades -32.5 -38.5 25
+item grenades -31.5 -38.5 25
+item grenades -32.5 -37.5 25
+item grenades -31.5 -37.5 25
 
 # room 0
 room 0 14 210 200 180

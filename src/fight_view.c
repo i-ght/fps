@@ -5,6 +5,7 @@
 #include "render.h"
 
 enum { MARK_TICKS = TICK_RATE / 3, WAIT_BAR = 60, BAR_W = 220, GUNS_W = 270, TARGET_BAR_W = 100 };
+enum { DOT = 4 }; /* crosshair size, in pixels */
 enum { TARGET_BARS_TICKS = 2 * TICK_RATE, STRONG_SECONDS = 60 };
 
 static const float MID_X = SCREEN_W / 2.0f, MID_Y = SCREEN_H / 2.0f, EDGE = 14;
@@ -45,14 +46,11 @@ static void draw_vitals(SDL_Renderer *const r, const struct Vitals *const v, con
     box(r, x, y + h + 3, w * (float)v->health / FULL_HEALTH, h / 2, HEALTH, 255);
 }
 
-/* Four lines around a gap, with a dot on the exact spot you hit. */
+/* A dot on the exact spot you hit, with a dark rim so it shows on anything. */
 static void draw_crosshair(SDL_Renderer *const r)
 {
-    box(r, MID_X - 1, MID_Y - 1, 2, 2, WHITE, 255);
-    box(r, MID_X - 14, MID_Y - 1, 8, 2, WHITE, 255);
-    box(r, MID_X + 6, MID_Y - 1, 8, 2, WHITE, 255);
-    box(r, MID_X - 1, MID_Y - 14, 2, 8, WHITE, 255);
-    box(r, MID_X - 1, MID_Y + 6, 2, 8, WHITE, 255);
+    box(r, MID_X - DOT / 2.0f - 1, MID_Y - DOT / 2.0f - 1, DOT + 2, DOT + 2, BLACK, 200);
+    box(r, MID_X - DOT / 2.0f, MID_Y - DOT / 2.0f, DOT, DOT, WHITE, 255);
 }
 
 static void draw_hit(SDL_Renderer *const r, const struct Fight *const f)

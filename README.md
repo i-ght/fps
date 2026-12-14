@@ -2,8 +2,7 @@
 
 A skill-based arena shooter in C, with rooms that can share the same space.
 
-The better player should win. Shots go exactly where you aim, the rules have no
-randomness, and every item spawns on a match clock that everyone can see.
+The better player should win. Shots go exactly where you aim, and every item spawns on a match clock that everyone can see.
 
 ## Build and run
 
